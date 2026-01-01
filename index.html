@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlassAuth - Secure Login</title>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0f0c29;
+            --gradient: linear-gradient(300deg, #302b63, #24243e, #0f0c29);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+            --text-color: #ffffff;
+            --accent-color: #00c6ff;
+            --error-color: #ff4b4b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background: var(--gradient);
+            background-size: 180% 180%;
+            animation: gradient-animation 15s ease infinite;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            overflow: hidden;
+        }
+
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glass Container */
+        .container {
+            width: 90%;
+            max-width: 400px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            position: relative;
+            overflow: hidden;
+            transition: height 0.3s ease;
+        }
+
+        h2 { text-align: center; margin-bottom: 1.5rem; font-weight: 300; letter-spacing: 1px; }
+
+        /* Buttons & Inputs */
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .btn-primary { background: var(--accent-color); color: #000; font-weight: bold; }
+        .btn-google { background: #fff; color: #333; }
+        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.3); color: #fff; }
+        
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .btn:active { transform: translateY(0); }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--accent-color); background: rgba(0, 0, 0, 0.4); }
+
+        /* Screens */
+        .screen { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .divider { margin: 1rem 0; text-align: center; font-size: 0.8rem; opacity: 0.6; }
+        .link { color: var(--accent-color); text-decoration: none; cursor: pointer; font-size: 0.9rem; }
+        .link:hover { text-decoration: underline; }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+        }
+        .toast {
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* Helper Classes */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .back-btn { position: absolute; top: 15px; left: 15px; cursor: pointer; opacity: 0.7; }
+        .back-btn:hover { opacity: 1; }
+
+        /* Recaptcha */
+        #recaptcha-container { margin-bottom: 10px; display: flex; justify-content: center; }
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <div class="container">
+        
+        <!-- 1. Main Options Screen -->
+        <div id="screen-main" class="screen active">
+            <h2><i class="fa-solid fa-shield-halved"></i> Welcome</h2>
+            
+            <button class="btn btn-primary" onclick="showScreen('screen-phone')">
+                <i class="fa-solid fa-mobile-screen"></i> Continue with Phone
+            </button>
+            
+            <button class="btn btn-google" id="btn-google-login">
+                <i class="fa-brands fa-google"></i> Continue with Google
+            </button>
+
+            <div class="divider">OR</div>
+
+            <div class="text-center">
+                <span class="link" onclick="showScreen('screen-email-login')">Login with Email</span>
+            </div>
+        </div>
+
+        <!-- 2. Phone Auth Screen -->
+        <div id="screen-phone" class="screen">
+            <i class="fa-solid fa-arrow-left back-btn" onclick="showScreen('screen-main')"></i>
+            <h2>Phone Login</h2>
+            
+            <!-- Step 1: Phone Input -->
+            <div id="phone-step-1">
+                <p style="margin-bottom: 10px; font-size: 0.9rem; opacity: 0.8;">Enter number with country code (e.g., +880)</p>
+                <input type="tel" id="phone-number" placeholder="+8801700000000">
+                <div id="recaptcha-container"></div>
+                <button class="btn btn-primary" id="btn-send-otp">Send Code</button>
+            </div>
+
+            <!-- Step 2: OTP Input (Hidden) -->
+            <div id="phone-step-2" class="hidden">
+                <p style="margin-bottom: 10px; font-size: 0.9rem; opacity: 0.8;">Enter the 6-digit code sent to your phone</p>
+                <input type="number" id="otp-code" placeholder="123456" maxlength="6">
+                <button class="btn btn-primary" id="btn-verify-otp">Verify & Login</button>
+                <div class="text-center">
+                    <span class="link" onclick="resetPhoneFlow()">Wrong Number?</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Email Login Screen -->
+        <div id="screen-email-login" class="screen">
+            <i class="fa-solid fa-arrow-left back-btn" onclick="showScreen('screen-main')"></i>
+            <h2>Email Login</h2>
+            <input type="email" id="login-email" placeholder="Email Address">
+            <input type="password" id="login-pass" placeholder="Password">
+            <button class="btn btn-primary" id="btn-email-signin">Login</button>
+            <div class="text-center">
+                <p class="divider">Don't have an account?</p>
+                <span class="link" onclick="showScreen('screen-email-signup')">Register Here</span>
+            </div>
+        </div>
+
+        <!-- 4. Email Signup Screen -->
+        <div id="screen-email-signup" class="screen">
+            <i class="fa-solid fa-arrow-left back-btn" onclick="showScreen('screen-email-login')"></i>
+            <h2>Create Account</h2>
+            <input type="text" id="reg-name" placeholder="Full Name">
+            <input type="email" id="reg-email" placeholder="Email Address">
+            <input type="password" id="reg-pass" placeholder="Password">
+            <button class="btn btn-primary" id="btn-email-signup">Sign Up</button>
+        </div>
+
+        <!-- 5. Profile Setup (For New Users via Phone/Google) -->
+        <div id="screen-profile-setup" class="screen">
+            <h2>One Last Step!</h2>
+            <p style="text-align:center; margin-bottom:15px;">We need your name to finish setting up.</p>
+            <input type="text" id="setup-name" placeholder="Enter your Full Name">
+            <button class="btn btn-primary" id="btn-save-profile">Save & Continue</button>
+        </div>
+
+        <!-- 6. Dashboard (Logged In) -->
+        <div id="screen-dashboard" class="screen text-center">
+            <h2 style="color: var(--accent-color);">Welcome Back!</h2>
+            <i class="fa-solid fa-user-astronaut" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+            <h3 id="user-display-name" style="margin-bottom: 2rem;">User</h3>
+            <button class="btn btn-outline" id="btn-logout">Logout</button>
+        </div>
+
+    </div>
+
+    <!-- FIREBASE SDK -->
+    <script type="module">
+        // Import Firebase Functions
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithPhoneNumber, 
+            RecaptchaVerifier, 
+            GoogleAuthProvider, 
+            signInWithPopup,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { 
+            getDatabase, 
+            ref, 
+            set, 
+            get, 
+            child 
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // ==========================================
+        // ⚙️ CONFIGURATION (REPLACE WITH YOURS)
+        // ==========================================
+        const firebaseConfig = {
+  apiKey: "AIzaSyACcuewUN8UJMSBJYlDiuuaQBYR8XWBjQc",
+  authDomain: "glassauth-61378.firebaseapp.com",
+  databaseURL: "https://glassauth-61378-default-rtdb.firebaseio.com",
+  projectId: "glassauth-61378",
+  storageBucket: "glassauth-61378.firebasestorage.app",
+  messagingSenderId: "1037112518826",
+  appId: "1:1037112518826:web:f738fe0c9cfe38594988d3",
+  measurementId: "G-010H98R3N0"
+};
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        
+        // Global Variables
+        window.recaptchaVerifier = null;
+        let confirmationResult = null;
+
+        // ==========================================
+        // 🎨 UI HELPERS
+        // ==========================================
+        window.showScreen = (screenId) => {
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        };
+
+        const showToast = (message, type = 'info') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.borderColor = type === 'error' ? 'var(--error-color)' : 'rgba(255,255,255,0.1)';
+            toast.innerHTML = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        };
+
+        // ==========================================
+        // 📱 PHONE AUTH LOGIC
+        // ==========================================
+        
+        // Initialize Recaptcha (Invisible)
+        const setupRecaptcha = () => {
+            if (!window.recaptchaVerifier) {
+                window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+                    'size': 'invisible',
+                    'callback': (response) => {
+                        // reCAPTCHA solved
+                    }
+                });
+            }
+        };
+
+        document.getElementById('btn-send-otp').addEventListener('click', () => {
+            const phoneNumber = document.getElementById('phone-number').value;
+            if (!phoneNumber) return showToast('Please enter a phone number', 'error');
+
+            setupRecaptcha();
+            const appVerifier = window.recaptchaVerifier;
+
+            showToast('Sending OTP... Please wait.');
+            
+            signInWithPhoneNumber(auth, phoneNumber, appVerifier)
+                .then((result) => {
+                    confirmationResult = result;
+                    showToast('OTP Sent!', 'success');
+                    document.getElementById('phone-step-1').classList.add('hidden');
+                    document.getElementById('phone-step-2').classList.remove('hidden');
+                }).catch((error) => {
+                    console.error(error);
+                    showToast(error.message, 'error');
+                    window.recaptchaVerifier.render().then(widgetId => grecaptcha.reset(widgetId));
+                });
+        });
+
+        document.getElementById('btn-verify-otp').addEventListener('click', () => {
+            const code = document.getElementById('otp-code').value;
+            if (!code) return showToast('Enter the 6-digit code', 'error');
+
+            confirmationResult.confirm(code).then((result) => {
+                showToast('Phone Verified!', 'success');
+                handlePostLogin(result.user);
+            }).catch((error) => {
+                showToast('Invalid OTP. Try again.', 'error');
+            });
+        });
+
+        window.resetPhoneFlow = () => {
+            document.getElementById('phone-step-1').classList.remove('hidden');
+            document.getElementById('phone-step-2').classList.add('hidden');
+            document.getElementById('otp-code').value = '';
+        };
+
+        // ==========================================
+        // 🌐 GOOGLE AUTH LOGIC
+        // ==========================================
+        document.getElementById('btn-google-login').addEventListener('click', () => {
+            const provider = new GoogleAuthProvider();
+            signInWithPopup(auth, provider)
+                .then((result) => {
+                    showToast('Google Sign-In Successful');
+                    handlePostLogin(result.user);
+                }).catch((error) => {
+                    showToast(error.message, 'error');
+                });
+        });
+
+        // ==========================================
+        // 📧 EMAIL AUTH LOGIC
+        // ==========================================
+        
+        // Sign In
+        document.getElementById('btn-email-signin').addEventListener('click', () => {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            if(!email || !pass) return showToast("Fill all fields", 'error');
+
+            signInWithEmailAndPassword(auth, email, pass)
+                .then((userCredential) => {
+                    showToast('Login Successful');
+                    // For email login, data usually exists, but we check anyway
+                    handlePostLogin(userCredential.user);
+                })
+                .catch((error) => showToast(error.message, 'error'));
+        });
+
+        // Sign Up
+        document.getElementById('btn-email-signup').addEventListener('click', () => {
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const pass = document.getElementById('reg-pass').value;
+
+            if(!name || !email || !pass) return showToast("Fill all fields", 'error');
+
+            createUserWithEmailAndPassword(auth, email, pass)
+                .then((userCredential) => {
+                    // Save name directly for Email/Pass users
+                    saveUserData(userCredential.user.uid, name, email);
+                })
+                .catch((error) => showToast(error.message, 'error'));
+        });
+
+        // ==========================================
+        // 🗄️ DATABASE & USER FLOW LOGIC
+        // ==========================================
+
+        // Central Handler after any login
+        async function handlePostLogin(user) {
+            const dbRef = ref(db);
+            try {
+                const snapshot = await get(child(dbRef, `users/${user.uid}`));
+                if (snapshot.exists()) {
+                    // User exists, go to dashboard
+                    loadDashboard(snapshot.val().name);
+                } else {
+                    // New User (via Google or Phone) -> Ask for Name
+                    window.showScreen('screen-profile-setup');
+                }
+            } catch (error) {
+                console.error(error);
+                showToast("Database Error", 'error');
+            }
+        }
+
+        // Save Profile Button (For Phone/Google new users)
+        document.getElementById('btn-save-profile').addEventListener('click', () => {
+            const name = document.getElementById('setup-name').value;
+            const user = auth.currentUser;
+            if (!name) return showToast('Name is required', 'error');
+            
+            saveUserData(user.uid, name, user.email || user.phoneNumber);
+        });
+
+        function saveUserData(uid, name, contact) {
+            set(ref(db, 'users/' + uid), {
+                name: name,
+                contact: contact,
+                lastLogin: Date.now()
+            }).then(() => {
+                showToast('Profile Saved!', 'success');
+                loadDashboard(name);
+            }).catch((err) => showToast(err.message, 'error'));
+        }
+
+        function loadDashboard(name) {
+            document.getElementById('user-display-name').innerText = name;
+            window.showScreen('screen-dashboard');
+        }
+
+        // Logout
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            signOut(auth).then(() => {
+                showToast('Logged Out');
+                window.showScreen('screen-main');
+                window.resetPhoneFlow();
+            });
+        });
+
+        // Auth State Listener (Persist Login)
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // If user is logged in, check DB for name and show dashboard
+                // NOTE: For better UX, you might want a loading screen here
+                const dbRef = ref(db);
+                get(child(dbRef, `users/${user.uid}`)).then((snapshot) => {
+                    if (snapshot.exists()) {
+                        loadDashboard(snapshot.val().name);
+                    } else {
+                        // Logged in but no data? Go to profile setup
+                        window.showScreen('screen-profile-setup');
+                    }
+                });
+            } else {
+                window.showScreen('screen-main');
+            }
+        });
+
+    </script>
+</body>
+</html>
