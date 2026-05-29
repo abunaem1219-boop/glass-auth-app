@@ -1,473 +1,622 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GlassAuth - Secure Login</title>
-    <!-- FontAwesome -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>মুক্তলিপি - এডমিন প্যানেল</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <!-- Stylesheets / Tailwind & SweetAlert -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
     <style>
-        :root {
-            --bg-color: #0f0c29;
-            --gradient: linear-gradient(300deg, #302b63, #24243e, #0f0c29);
-            --glass-bg: rgba(255, 255, 255, 0.05);
-            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
-            --text-color: #ffffff;
-            --accent-color: #00c6ff;
-            --error-color: #ff4b4b;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-
         body {
-            background: var(--gradient);
-            background-size: 180% 180%;
-            animation: gradient-animation 15s ease infinite;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: var(--text-color);
-            overflow: hidden;
+            font-family: 'Inter', 'Hind Siliguri', sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
-
-        @keyframes gradient-animation {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
         }
-
-        /* Glass Container */
-        .container {
-            width: 90%;
-            max-width: 400px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border: var(--glass-border);
-            border-radius: 20px;
-            padding: 2rem;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            position: relative;
-            overflow: hidden;
-            transition: height 0.3s ease;
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 4px;
         }
-
-        h2 { text-align: center; margin-bottom: 1.5rem; font-weight: 300; letter-spacing: 1px; }
-
-        /* Buttons & Inputs */
-        .btn {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 50px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 1rem;
-        }
-
-        .btn-primary { background: var(--accent-color); color: #000; font-weight: bold; }
-        .btn-google { background: #fff; color: #333; }
-        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.3); color: #fff; }
-        
-        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
-        .btn:active { transform: translateY(0); }
-
-        input {
-            width: 100%;
-            padding: 12px 15px;
-            margin-bottom: 1rem;
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            color: #fff;
-            outline: none;
-            transition: 0.3s;
-        }
-
-        input:focus { border-color: var(--accent-color); background: rgba(0, 0, 0, 0.4); }
-
-        /* Screens */
-        .screen { display: none; animation: fadeIn 0.4s ease-in-out; }
-        .screen.active { display: block; }
-
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        .divider { margin: 1rem 0; text-align: center; font-size: 0.8rem; opacity: 0.6; }
-        .link { color: var(--accent-color); text-decoration: none; cursor: pointer; font-size: 0.9rem; }
-        .link:hover { text-decoration: underline; }
-
-        /* Toast Notification */
-        #toast-container {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 100;
-        }
-        .toast {
-            background: rgba(0, 0, 0, 0.8);
-            color: #fff;
-            padding: 10px 20px;
-            border-radius: 30px;
-            margin-top: 10px;
-            font-size: 0.9rem;
-            backdrop-filter: blur(5px);
-            border: 1px solid rgba(255,255,255,0.1);
-            animation: slideUp 0.3s ease;
-        }
-        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-        /* Helper Classes */
-        .hidden { display: none !important; }
-        .text-center { text-align: center; }
-        .back-btn { position: absolute; top: 15px; left: 15px; cursor: pointer; opacity: 0.7; }
-        .back-btn:hover { opacity: 1; }
-
-        /* Recaptcha */
-        #recaptcha-container { margin-bottom: 10px; display: flex; justify-content: center; }
     </style>
 </head>
-<body>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-    <div id="toast-container"></div>
-
-    <div class="container">
-        
-        <!-- 1. Main Options Screen -->
-        <div id="screen-main" class="screen active">
-            <h2><i class="fa-solid fa-shield-halved"></i> Welcome</h2>
-            
-            <button class="btn btn-primary" onclick="showScreen('screen-phone')">
-                <i class="fa-solid fa-mobile-screen"></i> Continue with Phone
+    <!-- Auth Protection Overlay -->
+    <div id="authOverlay" class="fixed inset-0 bg-slate-900 z-50 flex flex-col items-center justify-content-center p-4">
+        <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
+            <i class="fa-solid fa-lock text-5xl text-blue-600 mb-4 animate-bounce"></i>
+            <h2 class="text-2xl font-bold mb-2">এডমিন ভেরিফিকেশন</h2>
+            <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">এই প্যানেলে প্রবেশ করতে এডমিন একাউন্ট দিয়ে সাইন-ইন করুন।</p>
+            <button onclick="loginAdmin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition duration-150 flex items-center justify-center gap-2">
+                <i class="fa-brands fa-google"></i> গুগল দিয়ে লগইন
             </button>
-            
-            <button class="btn btn-google" id="btn-google-login">
-                <i class="fa-brands fa-google"></i> Continue with Google
-            </button>
-
-            <div class="divider">OR</div>
-
-            <div class="text-center">
-                <span class="link" onclick="showScreen('screen-email-login')">Login with Email</span>
-            </div>
         </div>
-
-        <!-- 2. Phone Auth Screen -->
-        <div id="screen-phone" class="screen">
-            <i class="fa-solid fa-arrow-left back-btn" onclick="showScreen('screen-main')"></i>
-            <h2>Phone Login</h2>
-            
-            <!-- Step 1: Phone Input -->
-            <div id="phone-step-1">
-                <p style="margin-bottom: 10px; font-size: 0.9rem; opacity: 0.8;">Enter number with country code (e.g., +880)</p>
-                <input type="tel" id="phone-number" placeholder="+8801700000000">
-                <div id="recaptcha-container"></div>
-                <button class="btn btn-primary" id="btn-send-otp">Send Code</button>
-            </div>
-
-            <!-- Step 2: OTP Input (Hidden) -->
-            <div id="phone-step-2" class="hidden">
-                <p style="margin-bottom: 10px; font-size: 0.9rem; opacity: 0.8;">Enter the 6-digit code sent to your phone</p>
-                <input type="number" id="otp-code" placeholder="123456" maxlength="6">
-                <button class="btn btn-primary" id="btn-verify-otp">Verify & Login</button>
-                <div class="text-center">
-                    <span class="link" onclick="resetPhoneFlow()">Wrong Number?</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 3. Email Login Screen -->
-        <div id="screen-email-login" class="screen">
-            <i class="fa-solid fa-arrow-left back-btn" onclick="showScreen('screen-main')"></i>
-            <h2>Email Login</h2>
-            <input type="email" id="login-email" placeholder="Email Address">
-            <input type="password" id="login-pass" placeholder="Password">
-            <button class="btn btn-primary" id="btn-email-signin">Login</button>
-            <div class="text-center">
-                <p class="divider">Don't have an account?</p>
-                <span class="link" onclick="showScreen('screen-email-signup')">Register Here</span>
-            </div>
-        </div>
-
-        <!-- 4. Email Signup Screen -->
-        <div id="screen-email-signup" class="screen">
-            <i class="fa-solid fa-arrow-left back-btn" onclick="showScreen('screen-email-login')"></i>
-            <h2>Create Account</h2>
-            <input type="text" id="reg-name" placeholder="Full Name">
-            <input type="email" id="reg-email" placeholder="Email Address">
-            <input type="password" id="reg-pass" placeholder="Password">
-            <button class="btn btn-primary" id="btn-email-signup">Sign Up</button>
-        </div>
-
-        <!-- 5. Profile Setup (For New Users via Phone/Google) -->
-        <div id="screen-profile-setup" class="screen">
-            <h2>One Last Step!</h2>
-            <p style="text-align:center; margin-bottom:15px;">We need your name to finish setting up.</p>
-            <input type="text" id="setup-name" placeholder="Enter your Full Name">
-            <button class="btn btn-primary" id="btn-save-profile">Save & Continue</button>
-        </div>
-
-        <!-- 6. Dashboard (Logged In) -->
-        <div id="screen-dashboard" class="screen text-center">
-            <h2 style="color: var(--accent-color);">Welcome Back!</h2>
-            <i class="fa-solid fa-user-astronaut" style="font-size: 4rem; margin-bottom: 1rem;"></i>
-            <h3 id="user-display-name" style="margin-bottom: 2rem;">User</h3>
-            <button class="btn btn-outline" id="btn-logout">Logout</button>
-        </div>
-
     </div>
 
-    <!-- FIREBASE SDK -->
+    <!-- Main Layout -->
+    <div id="appContainer" class="hidden flex flex-col md:flex-row min-h-screen">
+        
+        <!-- Sidebar Navigation (Desktop) / Header (Mobile) -->
+        <aside class="w-full md:w-64 bg-white dark:bg-slate-800 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700 flex flex-col shrink-0">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="bg-blue-600 text-white p-2 rounded-lg"><i class="fa-solid fa-feather-alt text-lg"></i></span>
+                    <span class="font-extrabold text-xl tracking-tight">মুক্তলিপি এডমিন</span>
+                </div>
+                <button onclick="logoutAdmin()" class="md:hidden text-rose-500 hover:text-rose-600" title="লগআউট">
+                    <i class="fa-solid fa-sign-out-alt text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <nav class="p-4 space-y-2 flex-1 overflow-y-auto custom-scrollbar">
+                <button onclick="switchTab('dashboard')" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition text-left text-blue-600 bg-blue-50 dark:bg-blue-900/30" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-pie w-5"></i> ড্যাশবোর্ড
+                </button>
+                <button onclick="switchTab('users')" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition text-left text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700/50" data-tab="users">
+                    <i class="fa-solid fa-users w-5"></i> ব্যবহারকারী
+                </button>
+                <button onclick="switchTab('reports')" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition text-left text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700/50" data-tab="reports">
+                    <i class="fa-solid fa-triangle-exclamation w-5"></i> রিপোর্টসমূহ
+                </button>
+                <button onclick="switchTab('app-store')" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition text-left text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700/50" data-tab="app-store">
+                    <i class="fa-solid fa-store w-5"></i> অ্যাপ স্টোর রিভিউ
+                </button>
+                <button onclick="switchTab('notifications')" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition text-left text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700/50" data-tab="notifications">
+                    <i class="fa-solid fa-paper-plane w-5"></i> পুশ নোটিফিকেশন
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-slate-200 dark:border-slate-700 hidden md:block">
+                <button onclick="logoutAdmin()" class="w-full bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100 dark:hover:bg-rose-950/40 text-rose-600 py-2 px-4 rounded-xl font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-sign-out-alt"></i> লগআউট
+                </button>
+            </div>
+        </aside>
+
+        <!-- Page Content -->
+        <main class="flex-1 p-6 md:p-8 overflow-y-auto max-h-screen custom-scrollbar">
+            
+            <!-- Module: Dashboard -->
+            <section id="dashboard" class="tab-content space-y-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-black tracking-tight">ড্যাশবোর্ড</h1>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">প্লাটফর্মের সার্বিক পরিসংখ্যান একনজরে দেখুন।</p>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700 flex items-center gap-4">
+                        <span class="p-3 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-xl"><i class="fa-solid fa-users text-xl"></i></span>
+                        <div>
+                            <span class="block text-2xl font-black" id="statTotalUsers">0</span>
+                            <span class="text-xs text-slate-400 font-medium">মোট ব্যবহারকারী</span>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700 flex items-center gap-4">
+                        <span class="p-3 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-xl"><i class="fa-solid fa-signal text-xl"></i></span>
+                        <div>
+                            <span class="block text-2xl font-black text-emerald-500" id="statOnlineUsers">0</span>
+                            <span class="text-xs text-slate-400 font-medium">অনলাইন ব্যবহারকারী</span>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700 flex items-center gap-4">
+                        <span class="p-3 bg-amber-100 dark:bg-amber-900/30 text-amber-600 rounded-xl"><i class="fa-solid fa-file-pen text-xl"></i></span>
+                        <div>
+                            <span class="block text-2xl font-black" id="statTotalPosts">0</span>
+                            <span class="text-xs text-slate-400 font-medium">মোট পোস্ট</span>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700 flex items-center gap-4">
+                        <span class="p-3 bg-rose-100 dark:bg-rose-900/30 text-rose-600 rounded-xl"><i class="fa-solid fa-triangle-exclamation text-xl"></i></span>
+                        <div>
+                            <span class="block text-2xl font-black text-rose-500" id="statPendingReports">0</span>
+                            <span class="text-xs text-slate-400 font-medium">পেন্ডিং রিপোর্ট</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity / Info Logs -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/60 dark:border-slate-700">
+                        <h3 class="font-bold text-lg mb-4">মডারেটর প্যানেল তথ্য</h3>
+                        <div class="space-y-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+                            <p><strong class="text-slate-700 dark:text-slate-200">১. মডারেটর ক্ষমতা:</strong> মডারেটর হিসেবে নিযুক্ত যেকোনো ব্যবহারকারী সাধারণ রিপোর্ট রিভিউ করতে পারবেন এবং পোস্ট ডিলিট করতে পারবেন। তবে তারা এডমিন প্যানেলে এক্সেস পাবেন না।</p>
+                            <p><strong class="text-slate-700 dark:text-slate-200">২. ব্লক/ব্যান নীতি:</strong> কোনো ব্যবহারকারীকে ব্যান করা হলে তিনি অ্যাপে কোনো পোস্ট করতে পারবেন না এবং চ্যাট সেশন ব্লক হয়ে যাবে।</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module: Users -->
+            <section id="users" class="tab-content hidden space-y-6">
+                <div>
+                    <h1 class="text-3xl font-black tracking-tight">ব্যবহারকারী ম্যানেজমেন্ট</h1>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">ভেরিফিকেশন, ব্যান এবং রোল পরিবর্তন নিয়ন্ত্রণ করুন।</p>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="flex gap-4">
+                    <input type="text" id="userSearchInput" oninput="searchUsers(this.value)" placeholder="নাম বা ইমেইল দিয়ে খুঁজুন..." class="flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none text-sm focus:border-blue-500 transition shadow-sm">
+                </div>
+
+                <!-- Users List Table / Flex Grid -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 dark:bg-slate-700/50 text-slate-500 uppercase text-xs">
+                                <tr>
+                                    <th class="px-6 py-4">ব্যবহারকারী</th>
+                                    <th class="px-6 py-4">রোল (মডারেটর)</th>
+                                    <th class="px-6 py-4">ভেরিফিকেশন</th>
+                                    <th class="px-6 py-4 text-right">অ্যাকশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody" class="divide-y divide-slate-100 dark:divide-slate-700">
+                                <tr>
+                                    <td colspan="4" class="text-center py-8 text-slate-400">ডাটা লোড হচ্ছে...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module: Reports -->
+            <section id="reports" class="tab-content hidden space-y-6">
+                <div>
+                    <h1 class="text-3xl font-black tracking-tight">রিপোর্টসমূহ ও মডারেশন</h1>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">ব্যবহারকারীদের রিপোর্টকৃত পোস্ট এবং আইডিগুলো পর্যালোচনা করুন।</p>
+                </div>
+
+                <div class="space-y-4" id="reportsContainer">
+                    <p class="text-center text-slate-400 py-8">কোনো রিপোর্ট পেন্ডিং নেই</p>
+                </div>
+            </section>
+
+            <!-- Module: App Store -->
+            <section id="app-store" class="tab-content hidden space-y-6">
+                <div>
+                    <h1 class="text-3xl font-black tracking-tight">অ্যাপ স্টোর রিভিউ</h1>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">ইউজারদের সাবমিট করা APK রিভিউ ও অনুমোদন করুন।</p>
+                </div>
+
+                <div class="space-y-4" id="appSubmissionsContainer">
+                    <p class="text-center text-slate-400 py-8">রিভিউয়ের জন্য কোনো অ্যাপ পেন্ডিং নেই</p>
+                </div>
+            </section>
+
+            <!-- Module: Notifications -->
+            <section id="notifications" class="tab-content hidden space-y-6">
+                <div>
+                    <h1 class="text-3xl font-black tracking-tight">পুশ নোটিফিকেশন</h1>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">সকল ব্যবহারকারী অথবা নির্দিষ্ট ব্যবহারকারীকে ইমেজসহ নোটিফিকেশন পাঠান।</p>
+                </div>
+
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/60 dark:border-slate-700 max-w-2xl">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-400 mb-2">টার্গেট ব্যবহারকারী</label>
+                            <select id="notifTarget" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none text-sm focus:border-blue-500 transition">
+                                <option value="all">সকল ব্যবহারকারী (গ্লোবাল)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-400 mb-2">নোটিফিকেশনের শিরোনাম</label>
+                            <input type="text" id="notifTitle" placeholder="যেমন: নতুন আপডেট এসেছে!" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none text-sm focus:border-blue-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-400 mb-2">বার্তা/মেসেজ</label>
+                            <textarea id="notifMessage" rows="3" placeholder="মেসেজ বিস্তারিত লিখুন..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none text-sm focus:border-blue-500 transition"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-400 mb-2">ইমেজ URL (ঐচ্ছিক)</label>
+                            <input type="text" id="notifImage" placeholder="https://example.com/banner.jpg" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none text-sm focus:border-blue-500 transition">
+                        </div>
+                        <button onclick="sendPushNotification()" id="notifSendBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition duration-150 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> নোটিফিকেশন পাঠান
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Firebase Configuration & Logical Modules -->
     <script type="module">
-        // Import Firebase Functions
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { 
-            getAuth, 
-            signInWithPhoneNumber, 
-            RecaptchaVerifier, 
-            GoogleAuthProvider, 
-            signInWithPopup,
-            signInWithEmailAndPassword,
-            createUserWithEmailAndPassword,
-            signOut,
-            onAuthStateChanged
-        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { 
-            getDatabase, 
-            ref, 
-            set, 
-            get, 
-            child 
-        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, get, update, remove, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
-        // ==========================================
-        // ⚙️ CONFIGURATION (REPLACE WITH YOURS)
-        // ==========================================
         const firebaseConfig = {
-  apiKey: "AIzaSyACcuewUN8UJMSBJYlDiuuaQBYR8XWBjQc",
-  authDomain: "glassauth-61378.firebaseapp.com",
-  databaseURL: "https://glassauth-61378-default-rtdb.firebaseio.com",
-  projectId: "glassauth-61378",
-  storageBucket: "glassauth-61378.firebasestorage.app",
-  messagingSenderId: "1037112518826",
-  appId: "1:1037112518826:web:f738fe0c9cfe38594988d3",
-  measurementId: "G-010H98R3N0"
-};
+            apiKey: "AIzaSyBZtycgadrngON2WEwvIE7ERPYxdkDVfFM",
+            authDomain: "muktolipidiary.firebaseapp.com",
+            databaseURL: "https://muktolipidiary-default-rtdb.firebaseio.com",
+            projectId: "muktolipidiary",
+            storageBucket: "muktolipidiary.firebasestorage.app"
+        };
 
-        // Initialize Firebase
         const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
         const db = getDatabase(app);
-        
-        // Global Variables
-        window.recaptchaVerifier = null;
-        let confirmationResult = null;
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
 
-        // ==========================================
-        // 🎨 UI HELPERS
-        // ==========================================
-        window.showScreen = (screenId) => {
-            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
-            document.getElementById(screenId).classList.add('active');
-        };
+        const ADMIN_UID = "Pg5ko76Pu8Zf4ja9MMzEJRLDMYs1"; 
+        let usersData = {};
 
-        const showToast = (message, type = 'info') => {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'toast';
-            toast.style.borderColor = type === 'error' ? 'var(--error-color)' : 'rgba(255,255,255,0.1)';
-            toast.innerHTML = message;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3000);
-        };
-
-        // ==========================================
-        // 📱 PHONE AUTH LOGIC
-        // ==========================================
-        
-        // Initialize Recaptcha (Invisible)
-        const setupRecaptcha = () => {
-            if (!window.recaptchaVerifier) {
-                window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-                    'size': 'invisible',
-                    'callback': (response) => {
-                        // reCAPTCHA solved
-                    }
-                });
-            }
-        };
-
-        document.getElementById('btn-send-otp').addEventListener('click', () => {
-            const phoneNumber = document.getElementById('phone-number').value;
-            if (!phoneNumber) return showToast('Please enter a phone number', 'error');
-
-            setupRecaptcha();
-            const appVerifier = window.recaptchaVerifier;
-
-            showToast('Sending OTP... Please wait.');
-            
-            signInWithPhoneNumber(auth, phoneNumber, appVerifier)
-                .then((result) => {
-                    confirmationResult = result;
-                    showToast('OTP Sent!', 'success');
-                    document.getElementById('phone-step-1').classList.add('hidden');
-                    document.getElementById('phone-step-2').classList.remove('hidden');
-                }).catch((error) => {
-                    console.error(error);
-                    showToast(error.message, 'error');
-                    window.recaptchaVerifier.render().then(widgetId => grecaptcha.reset(widgetId));
-                });
-        });
-
-        document.getElementById('btn-verify-otp').addEventListener('click', () => {
-            const code = document.getElementById('otp-code').value;
-            if (!code) return showToast('Enter the 6-digit code', 'error');
-
-            confirmationResult.confirm(code).then((result) => {
-                showToast('Phone Verified!', 'success');
-                handlePostLogin(result.user);
-            }).catch((error) => {
-                showToast('Invalid OTP. Try again.', 'error');
-            });
-        });
-
-        window.resetPhoneFlow = () => {
-            document.getElementById('phone-step-1').classList.remove('hidden');
-            document.getElementById('phone-step-2').classList.add('hidden');
-            document.getElementById('otp-code').value = '';
-        };
-
-        // ==========================================
-        // 🌐 GOOGLE AUTH LOGIC
-        // ==========================================
-        document.getElementById('btn-google-login').addEventListener('click', () => {
-            const provider = new GoogleAuthProvider();
-            signInWithPopup(auth, provider)
-                .then((result) => {
-                    showToast('Google Sign-In Successful');
-                    handlePostLogin(result.user);
-                }).catch((error) => {
-                    showToast(error.message, 'error');
-                });
-        });
-
-        // ==========================================
-        // 📧 EMAIL AUTH LOGIC
-        // ==========================================
-        
-        // Sign In
-        document.getElementById('btn-email-signin').addEventListener('click', () => {
-            const email = document.getElementById('login-email').value;
-            const pass = document.getElementById('login-pass').value;
-            if(!email || !pass) return showToast("Fill all fields", 'error');
-
-            signInWithEmailAndPassword(auth, email, pass)
-                .then((userCredential) => {
-                    showToast('Login Successful');
-                    // For email login, data usually exists, but we check anyway
-                    handlePostLogin(userCredential.user);
-                })
-                .catch((error) => showToast(error.message, 'error'));
-        });
-
-        // Sign Up
-        document.getElementById('btn-email-signup').addEventListener('click', () => {
-            const name = document.getElementById('reg-name').value;
-            const email = document.getElementById('reg-email').value;
-            const pass = document.getElementById('reg-pass').value;
-
-            if(!name || !email || !pass) return showToast("Fill all fields", 'error');
-
-            createUserWithEmailAndPassword(auth, email, pass)
-                .then((userCredential) => {
-                    // Save name directly for Email/Pass users
-                    saveUserData(userCredential.user.uid, name, email);
-                })
-                .catch((error) => showToast(error.message, 'error'));
-        });
-
-        // ==========================================
-        // 🗄️ DATABASE & USER FLOW LOGIC
-        // ==========================================
-
-        // Central Handler after any login
-        async function handlePostLogin(user) {
-            const dbRef = ref(db);
-            try {
-                const snapshot = await get(child(dbRef, `users/${user.uid}`));
-                if (snapshot.exists()) {
-                    // User exists, go to dashboard
-                    loadDashboard(snapshot.val().name);
-                } else {
-                    // New User (via Google or Phone) -> Ask for Name
-                    window.showScreen('screen-profile-setup');
-                }
-            } catch (error) {
-                console.error(error);
-                showToast("Database Error", 'error');
-            }
-        }
-
-        // Save Profile Button (For Phone/Google new users)
-        document.getElementById('btn-save-profile').addEventListener('click', () => {
-            const name = document.getElementById('setup-name').value;
-            const user = auth.currentUser;
-            if (!name) return showToast('Name is required', 'error');
-            
-            saveUserData(user.uid, name, user.email || user.phoneNumber);
-        });
-
-        function saveUserData(uid, name, contact) {
-            set(ref(db, 'users/' + uid), {
-                name: name,
-                contact: contact,
-                lastLogin: Date.now()
-            }).then(() => {
-                showToast('Profile Saved!', 'success');
-                loadDashboard(name);
-            }).catch((err) => showToast(err.message, 'error'));
-        }
-
-        function loadDashboard(name) {
-            document.getElementById('user-display-name').innerText = name;
-            window.showScreen('screen-dashboard');
-        }
-
-        // Logout
-        document.getElementById('btn-logout').addEventListener('click', () => {
-            signOut(auth).then(() => {
-                showToast('Logged Out');
-                window.showScreen('screen-main');
-                window.resetPhoneFlow();
-            });
-        });
-
-        // Auth State Listener (Persist Login)
+        // --- AUTH SECTION ---
         onAuthStateChanged(auth, (user) => {
-            if (user) {
-                // If user is logged in, check DB for name and show dashboard
-                // NOTE: For better UX, you might want a loading screen here
-                const dbRef = ref(db);
-                get(child(dbRef, `users/${user.uid}`)).then((snapshot) => {
-                    if (snapshot.exists()) {
-                        loadDashboard(snapshot.val().name);
-                    } else {
-                        // Logged in but no data? Go to profile setup
-                        window.showScreen('screen-profile-setup');
+            if (user && user.uid === ADMIN_UID) {
+                document.getElementById('authOverlay').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
+                loadDashboardStats();
+                loadUsersList();
+                loadReportsList();
+                loadAppSubmissions();
+            } else {
+                document.getElementById('authOverlay').classList.remove('hidden');
+                document.getElementById('appContainer').classList.add('hidden');
+                if (user) {
+                    signOut(auth);
+                    Swal.fire('অনুমতি নেই', 'আপনি এই প্যানেলের এডমিন নন!', 'error');
+                }
+            }
+        });
+
+        window.loginAdmin = () => {
+            signInWithPopup(auth, provider).catch(err => {
+                Swal.fire('ত্রুটি', 'গুগল লগইন ব্যর্থ হয়েছে।', 'error');
+            });
+        };
+
+        window.logoutAdmin = () => {
+            signOut(auth).then(() => {
+                window.location.reload();
+            });
+        };
+
+        // --- DASHBOARD DATA MODULE ---
+        function loadDashboardStats() {
+            onValue(ref(db, 'users'), snap => {
+                const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+                document.getElementById('statTotalUsers').innerText = count;
+                populateUserDropdown(snap.val());
+            });
+
+            onValue(ref(db, 'status'), snap => {
+                const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+                document.getElementById('statOnlineUsers').innerText = count;
+            });
+
+            onValue(ref(db, 'posts'), snap => {
+                const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+                document.getElementById('statTotalPosts').innerText = count;
+            });
+
+            onValue(ref(db, 'reports'), snap => {
+                const count = snap.exists() ? Object.keys(snap.val()).length : 0;
+                document.getElementById('statPendingReports').innerText = count;
+            });
+        }
+
+        // --- USER MODULE ---
+        function loadUsersList() {
+            onValue(ref(db, 'users'), snap => {
+                usersData = snap.val() || {};
+                renderUsersTable(usersData);
+            });
+        }
+
+        function renderUsersTable(users) {
+            const container = document.getElementById('usersTableBody');
+            container.innerHTML = '';
+            
+            Object.entries(users).forEach(([uid, u]) => {
+                const isVerified = u.isVerified === true;
+                const isModerator = u.role === 'moderator';
+                const isBanned = u.banned === true;
+                
+                container.innerHTML += `
+                    <tr class="${isBanned ? 'bg-rose-50/40 dark:bg-rose-950/10' : ''}">
+                        <td class="px-6 py-4 flex items-center gap-3">
+                            <img src="${u.photoURL || 'https://cdn-icons-png.flaticon.com/512/149/149071.png'}" class="w-10 h-10 rounded-full object-cover">
+                            <div>
+                                <span class="font-bold text-slate-800 dark:text-slate-100 block flex items-center gap-1">
+                                    ${u.displayName} 
+                                    ${isVerified ? '<i class="fa-solid fa-circle-check text-blue-500 text-xs"></i>' : ''}
+                                </span>
+                                <span class="text-xs text-slate-400 font-medium">${u.email || 'বেনামী'}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <button onclick="toggleUserRole('${uid}', '${u.role}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isModerator ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}">
+                                ${isModerator ? 'মডারেটর' : 'সাধারণ ইউজার'}
+                            </button>
+                        </td>
+                        <td class="px-6 py-4">
+                            <button onclick="toggleUserVerification('${uid}', ${isVerified})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isVerified ? 'bg-blue-100 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}">
+                                ${isVerified ? 'ভেরিফাইড' : 'আনভেরিফাইড'}
+                            </button>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <button onclick="toggleUserBan('${uid}', ${isBanned})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isBanned ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400'}">
+                                <i class="fa-solid ${isBanned ? 'fa-user-check' : 'fa-user-slash'} mr-1"></i> ${isBanned ? 'আনব্যান' : 'ব্যান'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.toggleUserRole = (uid, currentRole) => {
+            const newRole = currentRole === 'moderator' ? 'user' : 'moderator';
+            update(ref(db, `users/${uid}`), { role: newRole }).then(() => {
+                Swal.fire('সফল!', `রোল পরিবর্তন করে ${newRole === 'moderator' ? 'মডারেটর' : 'ইউজার'} করা হয়েছে।`, 'success');
+            });
+        };
+
+        window.toggleUserVerification = (uid, currentStatus) => {
+            update(ref(db, `users/${uid}`), { isVerified: !currentStatus }).then(() => {
+                Swal.fire('সফল!', 'ভেরিফিকেশন স্ট্যাটাস পরিবর্তন করা হয়েছে।', 'success');
+            });
+        };
+
+        window.toggleUserBan = (uid, currentBanStatus) => {
+            update(ref(db, `users/${uid}`), { banned: !currentBanStatus }).then(() => {
+                Swal.fire('সফল!', `ইউজার সফলভাবে ${!currentBanStatus ? 'ব্যান' : 'আনব্যান'} করা হয়েছে।`, 'success');
+            });
+        };
+
+        window.searchUsers = (query) => {
+            const filtered = Object.fromEntries(
+                Object.entries(usersData).filter(([_, u]) => 
+                    u.displayName.toLowerCase().includes(query.toLowerCase()) || 
+                    (u.email && u.email.toLowerCase().includes(query.toLowerCase()))
+                )
+            );
+            renderUsersTable(filtered);
+        };
+
+        // --- REPORT & MODERATION MODULE ---
+        function loadReportsList() {
+            onValue(ref(db, 'reports'), snap => {
+                const container = document.getElementById('reportsContainer');
+                container.innerHTML = '';
+                
+                if (!snap.exists()) {
+                    container.innerHTML = '<p class="text-center text-slate-400 py-8">কোনো রিপোর্ট পেন্ডিং নেই।</p>';
+                    return;
+                }
+
+                Object.entries(snap.val()).forEach(([key, val]) => {
+                    container.innerHTML += `
+                        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+                            <div class="space-y-1 flex-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-rose-100 dark:bg-rose-950/40 text-rose-600 px-2 py-0.5 rounded text-xs font-black uppercase">${val.reason}</span>
+                                    <span class="text-xs text-slate-400 font-medium">${new Date(val.timestamp).toLocaleString()}</span>
+                                </div>
+                                <p class="text-sm">রিপোর্ট করেছেন: <strong class="text-slate-700 dark:text-slate-300">${val.reportedByName || 'অজ্ঞাতনামা'}</strong></p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="viewReportedPost('${val.postId}')" class="bg-blue-50 hover:bg-blue-100 text-blue-600 dark:bg-blue-950/20 dark:text-blue-400 py-2 px-4 rounded-xl text-xs font-bold transition">পোস্ট দেখুন</button>
+                                <button onclick="deleteReportedPost('${key}', '${val.postId}')" class="bg-rose-600 hover:bg-rose-700 text-white py-2 px-4 rounded-xl text-xs font-bold transition">পোস্ট মুছুন</button>
+                                <button onclick="dismissReport('${key}')" class="bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300 py-2 px-4 rounded-xl text-xs font-bold transition">বাতিল করুন</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        window.viewReportedPost = (postId) => {
+            get(ref(db, `posts/${postId}`)).then(snap => {
+                if(snap.exists()) {
+                    const post = snap.val();
+                    Swal.fire({
+                        title: post.title,
+                        html: `<div class="text-left py-2">${post.content}</div>`,
+                        confirmButtonText: 'বন্ধ করুন'
+                    });
+                } else {
+                    Swal.fire('ত্রুটি', 'পোস্টটি ইতিমধ্যে ডিলিট হয়ে গেছে।', 'error');
+                }
+            });
+        };
+
+        window.deleteReportedPost = (reportKey, postId) => {
+            Swal.fire({
+                title: 'পোস্টটি মুছবেন?',
+                text: 'এটি স্থায়ীভাবে ফায়ারবেস থেকে ডিলিট হয়ে যাবে।',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: 'হ্যাঁ, মুছুন'
+            }).then(r => {
+                if(r.isConfirmed) {
+                    remove(ref(db, `posts/${postId}`));
+                    remove(ref(db, `reports/${reportKey}`));
+                    Swal.fire('ডিলিট করা হয়েছে', 'পোস্টটি সফলভাবে মুছে দেওয়া হয়েছে।', 'success');
+                }
+            });
+        };
+
+        window.dismissReport = (reportKey) => {
+            remove(ref(db, `reports/${reportKey}`)).then(() => {
+                Swal.fire('বাতিল হয়েছে', 'রিপোর্টটি তালিকা থেকে বাদ দেওয়া হয়েছে।', 'success');
+            });
+        };
+
+        // --- APP STORE REVIEW MODULE ---
+        function loadAppSubmissions() {
+            onValue(ref(db, 'pending_apps'), snap => {
+                const container = document.getElementById('appSubmissionsContainer');
+                container.innerHTML = '';
+
+                if(!snap.exists()) {
+                    container.innerHTML = '<p class="text-center text-slate-400 py-8">কোনো অ্যাপ রিভিউয়ের অপেক্ষায় নেই।</p>';
+                    return;
+                }
+
+                Object.entries(snap.val()).forEach(([key, val]) => {
+                    container.innerHTML += `
+                        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between shadow-sm">
+                            <div class="flex gap-4 items-center flex-1">
+                                <img src="${val.icon}" class="w-12 h-12 rounded-xl object-cover">
+                                <div>
+                                    <h4 class="font-bold text-base leading-none">${val.name}</h4>
+                                    <p class="text-xs text-slate-400 font-medium mt-1">ডেভেলপার: ${val.developer} | সাইজ: ${val.size}</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <a href="${val.downloadLink}" target="_blank" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:text-white py-2 px-3 rounded-xl text-xs font-bold transition flex items-center gap-1"><i class="fa-solid fa-link"></i> ডাউনলোড লিংক</a>
+                                <button onclick="approveApp('${key}')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-4 rounded-xl text-xs font-bold transition">অনুমোদন</button>
+                                <button onclick="rejectApp('${key}')" class="bg-rose-600 hover:bg-rose-700 text-white py-2 px-4 rounded-xl text-xs font-bold transition">প্রত্যাখ্যান</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        window.approveApp = async (key) => {
+            try {
+                const snap = await get(ref(db, `pending_apps/${key}`));
+                const data = snap.val();
+                data.category = 'utility';
+                
+                await push(ref(db, 'store_apps'), data);
+                await remove(ref(db, `pending_apps/${key}`));
+                
+                Swal.fire('অনুমোদিত!', 'অ্যাপটি সফলভাবে স্টোরে পাবলিশ করা হয়েছে।', 'success');
+            } catch(e) {
+                Swal.fire('ত্রুটি', 'অনুমোদন ব্যর্থ হয়েছে।', 'error');
+            }
+        };
+
+        window.rejectApp = (key) => {
+            Swal.fire({
+                title: 'অ্যাপটি বাতিল করবেন?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: 'হ্যাঁ, বাতিল করুন'
+            }).then(r => {
+                if(r.isConfirmed) {
+                    remove(ref(db, `pending_apps/${key}`));
+                    Swal.fire('বাতিল', 'অ্যাপ সাবমিশন রিজেক্ট করা হয়েছে।', 'success');
+                }
+            });
+        };
+
+        // --- PUSH NOTIFICATION MODULE ---
+        function populateUserDropdown(users) {
+            const select = document.getElementById('notifTarget');
+            // Reset but keep Global option
+            select.innerHTML = '<option value="all">সকল ব্যবহারকারী (গ্লোবাল)</option>';
+            if(!users) return;
+            
+            Object.entries(users).forEach(([uid, u]) => {
+                select.innerHTML += `<option value="${uid}">${u.displayName} (${u.email || 'বেনামী'})</option>`;
+            });
+        }
+
+        window.sendPushNotification = () => {
+            const target = document.getElementById('notifTarget').value;
+            const title = document.getElementById('notifTitle').value.trim();
+            const msg = document.getElementById('notifMessage').value.trim();
+            const img = document.getElementById('notifImage').value.trim();
+
+            if(!title || !msg) return Swal.fire('সতর্কতা', 'শিরোনাম এবং বার্তা আবশ্যক!', 'warning');
+
+            document.getElementById('notifSendBtn').disabled = true;
+
+            const notifPayload = {
+                type: 'admin_broadcast',
+                sender: 'এডমিন নোটিশ',
+                senderImg: 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
+                title: title,
+                text: msg,
+                image: img || null,
+                read: false,
+                timestamp: Date.now()
+            };
+
+            if (target === 'all') {
+                // Global Push to notifications Node of all users
+                get(ref(db, 'users')).then(snap => {
+                    if (snap.exists()) {
+                        const updates = {};
+                        Object.keys(snap.val()).forEach(uid => {
+                            const newKey = push(ref(db, `notifications/${uid}`)).key;
+                            updates[`notifications/${uid}/${newKey}`] = notifPayload;
+                        });
+                        update(ref(db), updates).then(() => {
+                            onNotifSuccess();
+                        });
                     }
                 });
             } else {
-                window.showScreen('screen-main');
+                // Send to single user
+                const newKey = push(ref(db, `notifications/${target}`)).key;
+                set(ref(db, `notifications/${target}/${newKey}`), notifPayload).then(() => {
+                    onNotifSuccess();
+                });
             }
-        });
+        };
 
+        function onNotifSuccess() {
+            document.getElementById('notifSendBtn').disabled = false;
+            document.getElementById('notifTitle').value = '';
+            document.getElementById('notifMessage').value = '';
+            document.getElementById('notifImage').value = '';
+            Swal.fire('সফল!', 'পুশ নোটিফিকেশন সফলভাবে পাঠানো হয়েছে।', 'success');
+        }
+    </script>
+
+    <!-- Navigation & Theme Sync Script -->
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('text-blue-600', 'bg-blue-50', 'dark:bg-blue-900/30');
+                b.classList.add('text-slate-500');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+            activeBtn.classList.remove('text-slate-500');
+            activeBtn.classList.add('text-blue-600', 'bg-blue-50', 'dark:bg-blue-900/30');
+        }
+
+        // Theme Sync
+        if (localStorage.getItem('userTheme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
     </script>
 </body>
 </html>
