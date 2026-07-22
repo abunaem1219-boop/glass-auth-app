@@ -1,622 +1,1891 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>মুক্তলিপি - এডমিন প্যানেল</title>
-    
-    <!-- Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Stylesheets / Tailwind & SweetAlert -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MixVote — Premium Interactive Polling</title>
+  
+  <!-- Modern Font Integration -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Hind Siliguri', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
+  <style>
+    /* ==========================================================================
+       1. CSS VARIABLES & THEMING SYSTEM
+       ========================================================================== */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      
+      /* Light Palette */
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-light: rgba(99, 102, 241, 0.1);
+      --accent: #8b5cf6;
+      --gradient-brand: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+      --gradient-card: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,1) 100%);
+      
+      --bg-app: #f6f8fc;
+      --bg-card: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-glass: rgba(255, 255, 255, 0.78);
+      
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      
+      --border-color: rgba(226, 232, 240, 0.8);
+      --border-focus: rgba(99, 102, 241, 0.4);
+      
+      --shadow-sm: 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+      --shadow-glow: 0 8px 25px -4px rgba(99, 102, 241, 0.35);
 
-    <style>
-        body {
-            font-family: 'Inter', 'Hind Siliguri', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(156, 163, 175, 0.5);
-            border-radius: 4px;
-        }
-    </style>
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+
+      --transition-fast: 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      
+      --status-active: #10b981;
+      --status-closed: #ef4444;
+      --status-draft: #f59e0b;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #080c14;
+      --bg-card: #111827;
+      --bg-surface: #131d31;
+      --bg-subtle: #1e293b;
+      --bg-glass: rgba(17, 24, 39, 0.78);
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(129, 140, 248, 0.5);
+      
+      --shadow-sm: 0 2px 6px -1px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 20px 35px -10px rgba(0, 0, 0, 0.6);
+      --shadow-glow: 0 8px 25px -4px rgba(99, 102, 241, 0.25);
+    }
+
+    /* ==========================================================================
+       2. GLOBAL RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      transition: background-color var(--transition-smooth), color var(--transition-smooth);
+      overflow-x: hidden;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      border: none;
+      outline: none;
+      background: none;
+    }
+
+    button {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Utility Classes */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+
+    /* ==========================================================================
+       3. TOP HEADER NAVIGATION
+       ========================================================================== */
+    .navbar-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      transition: all var(--transition-smooth);
+    }
+
+    .navbar-inner {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -0.02em;
+      background: var(--gradient-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--gradient-brand);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .search-bar-wrap {
+      flex: 1;
+      max-width: 420px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 16px 0 44px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      font-size: 0.92rem;
+      transition: all var(--transition-fast);
+    }
+
+    .search-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-light);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      position: relative;
+      transition: transform var(--transition-fast), background var(--transition-fast);
+    }
+
+    .icon-btn:hover {
+      background: var(--border-color);
+      transform: translateY(-2px);
+    }
+
+    .icon-btn:active {
+      transform: translateY(0) scale(0.95);
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 9px;
+      height: 9px;
+      background: var(--primary);
+      border-radius: 50%;
+      border: 2px solid var(--bg-card);
+    }
+
+    .btn-primary {
+      height: 42px;
+      padding: 0 20px;
+      background: var(--gradient-brand);
+      color: #ffffff;
+      font-weight: 600;
+      border-radius: var(--radius-full);
+      box-shadow: var(--shadow-glow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+      transform: translateY(-2px);
+    }
+
+    /* Dropdown Menus */
+    .dropdown-popover {
+      position: absolute;
+      top: calc(100% + 12px);
+      right: 0;
+      width: 320px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 12px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px) scale(0.98);
+      transition: all var(--transition-fast);
+      z-index: 120;
+    }
+
+    .dropdown-popover.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ==========================================================================
+       4. CATEGORIES & SORT BAR
+       ========================================================================== */
+    .filter-bar {
+      padding: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .category-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .chip {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--radius-full);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .chip.active {
+      background: var(--text-main);
+      color: var(--bg-card);
+      border-color: var(--text-main);
+    }
+
+    .sort-select {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       5. MAIN LAYOUT (FEED + SIDEBAR)
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 992px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .sidebar { display: none; }
+    }
+
+    /* ==========================================================================
+       6. HERO & FEATURED BANNER
+       ========================================================================== */
+    .featured-card {
+      background: var(--gradient-brand);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      color: #ffffff;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .featured-card::after {
+      content: '';
+      position: absolute;
+      right: -30px;
+      bottom: -30px;
+      width: 180px;
+      height: 180px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .featured-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .featured-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .featured-desc {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-bottom: 20px;
+      max-width: 85%;
+    }
+
+    /* ==========================================================================
+       7. POLL CARD & VOTING SYSTEM
+       ========================================================================== */
+    .poll-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+      position: relative;
+    }
+
+    .poll-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .poll-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .author-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      object-fit: cover;
+      border: 2px solid var(--border-color);
+    }
+
+    .author-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .poll-time {
+      font-size: 0.78rem;
+      color: var(--text-subtle);
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .status-active { background: rgba(16, 185, 129, 0.12); color: var(--status-active); }
+    .status-closed { background: rgba(239, 68, 68, 0.12); color: var(--status-closed); }
+
+    .poll-cover-wrap {
+      width: 100%;
+      height: 220px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: var(--bg-subtle);
+      position: relative;
+    }
+
+    .poll-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .poll-card:hover .poll-cover-img {
+      transform: scale(1.03);
+    }
+
+    .poll-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .poll-question {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    /* Interactive Options List */
+    .poll-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      position: relative;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.95rem;
+      overflow: hidden;
+      transition: border-color var(--transition-fast), transform var(--transition-fast);
+      cursor: pointer;
+    }
+
+    .option-btn:hover:not(.disabled) {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-progress-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--primary-light);
+      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1;
+    }
+
+    .option-btn.winning .option-progress-bg {
+      background: rgba(99, 102, 241, 0.22);
+    }
+
+    .option-text-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .option-pct-wrap {
+      position: relative;
+      z-index: 2;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .check-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    /* Footer Meta Actions */
+    .poll-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .meta-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .action-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+
+    .action-link:hover {
+      color: var(--primary);
+    }
+
+    /* ==========================================================================
+       8. COMMENTS SECTION
+       ========================================================================== */
+    .comments-drawer {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-color);
+      display: none;
+    }
+
+    .comments-drawer.open {
+      display: block;
+      animation: fadeIn var(--transition-smooth);
+    }
+
+    .comment-input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .comment-input {
+      flex: 1;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      font-size: 0.88rem;
+    }
+
+    .comment-input:focus {
+      border-color: var(--primary);
+      background: var(--bg-card);
+    }
+
+    .comment-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .comment-bubble {
+      background: var(--bg-subtle);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      flex: 1;
+    }
+
+    .comment-user {
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-bottom: 2px;
+    }
+
+    .comment-text {
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       9. SIDEBAR & ANALYTICS WIDGETS
+       ========================================================================== */
+    .sidebar-widget {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .widget-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .trending-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .trending-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .trending-rank {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text-subtle);
+      width: 20px;
+    }
+
+    .trending-info {
+      flex: 1;
+    }
+
+    .trending-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      line-height: 1.3;
+    }
+
+    .trending-votes {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       10. SKELETON LOADER ANIMATIONS
+       ========================================================================== */
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-subtle) 25%, var(--border-color) 50%, var(--bg-subtle) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: var(--radius-sm);
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ==========================================================================
+       11. MODAL SYSTEM & ADMIN PANEL
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-smooth);
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-container {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(0.95) translateY(10px);
+      transition: transform var(--transition-bounce);
+    }
+
+    .modal-overlay.active .modal-container {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Admin Form Styling */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      transition: border-color var(--transition-fast);
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background: var(--bg-card);
+    }
+
+    .form-switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+    }
+
+    /* Admin Tab Navigation */
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .admin-tab {
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .admin-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Canvas Chart Styling */
+    .chart-box {
+      width: 100%;
+      height: 220px;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       12. MOBILE NAVIGATION BAR
+       ========================================================================== */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-color);
+      z-index: 90;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-bottom-nav { display: flex; }
+      .search-bar-wrap { display: none; }
+    }
+
+    .mobile-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .mobile-nav-item.active {
+      color: var(--primary);
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 12px 18px;
+      background: var(--text-main);
+      color: var(--bg-card);
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideUp 0.3s ease forwards;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<body>
 
-    <!-- Auth Protection Overlay -->
-    <div id="authOverlay" class="fixed inset-0 bg-slate-900 z-50 flex flex-col items-center justify-content-center p-4">
-        <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
-            <i class="fa-solid fa-lock text-5xl text-blue-600 mb-4 animate-bounce"></i>
-            <h2 class="text-2xl font-bold mb-2">এডমিন ভেরিফিকেশন</h2>
-            <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">এই প্যানেলে প্রবেশ করতে এডমিন একাউন্ট দিয়ে সাইন-ইন করুন।</p>
-            <button onclick="loginAdmin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition duration-150 flex items-center justify-center gap-2">
-                <i class="fa-brands fa-google"></i> গুগল দিয়ে লগইন
-            </button>
+  <!-- ==========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================== -->
+  <header class="navbar-sticky">
+    <div class="container navbar-inner">
+      <div class="brand-logo" onclick="app.resetFeed()">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
         </div>
+        MixVote
+      </div>
+
+      <div class="search-bar-wrap">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search polls, questions, topics...">
+      </div>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle Theme">
+          <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+
+        <button class="icon-btn" id="notifBtn" title="Notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="badge-dot"></span>
+        </button>
+
+        <!-- Notification Popover -->
+        <div class="dropdown-popover" id="notifPopover">
+          <div class="flex items-center justify-between" style="margin-bottom: 12px;">
+            <strong style="font-size: 0.95rem;">Notifications</strong>
+            <span style="font-size: 0.75rem; color: var(--primary); cursor: pointer;" onclick="app.markNotifsRead()">Mark read</span>
+          </div>
+          <div id="notifList" class="flex flex-col gap-2">
+            <!-- Dynamic Notifications Inserted Here -->
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="app.openAdminModal('create')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Create Poll</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <!-- Main Layout -->
-    <div id="appContainer" class="hidden flex flex-col md:flex-row min-h-screen">
-        
-        <!-- Sidebar Navigation (Desktop) / Header (Mobile) -->
-        <aside class="w-full md:w-64 bg-white dark:bg-slate-800 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700 flex flex-col shrink-0">
-            <div class="p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <span class="bg-blue-600 text-white p-2 rounded-lg"><i class="fa-solid fa-feather-alt text-lg"></i></span>
-                    <span class="font-extrabold text-xl tracking-tight">মুক্তলিপি এডমিন</span>
-                </div>
-                <button onclick="logoutAdmin()" class="md:hidden text-rose-500 hover:text-rose-600" title="লগআউট">
-                    <i class="fa-solid fa-sign-out-alt text-xl"></i>
-                </button>
-            </div>
-            
-            <!-- Navigation Tabs -->
-            <nav class="p-4 space-y-2 flex-1 overflow-y-auto custom-scrollbar">
-                <button onclick="switchTab('dashboard')" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition text-left text-blue-600 bg-blue-50 dark:bg-blue-900/30" data-tab="dashboard">
-                    <i class="fa-solid fa-chart-pie w-5"></i> ড্যাশবোর্ড
-                </button>
-                <button onclick="switchTab('users')" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition text-left text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700/50" data-tab="users">
-                    <i class="fa-solid fa-users w-5"></i> ব্যবহারকারী
-                </button>
-                <button onclick="switchTab('reports')" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition text-left text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700/50" data-tab="reports">
-                    <i class="fa-solid fa-triangle-exclamation w-5"></i> রিপোর্টসমূহ
-                </button>
-                <button onclick="switchTab('app-store')" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition text-left text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700/50" data-tab="app-store">
-                    <i class="fa-solid fa-store w-5"></i> অ্যাপ স্টোর রিভিউ
-                </button>
-                <button onclick="switchTab('notifications')" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition text-left text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700/50" data-tab="notifications">
-                    <i class="fa-solid fa-paper-plane w-5"></i> পুশ নোটিফিকেশন
-                </button>
-            </nav>
+  <!-- ==========================================================================
+       CATEGORIES & SORT FILTER BAR
+       ========================================================================== -->
+  <div class="container">
+    <div class="filter-bar">
+      <div class="category-pills" id="categoryContainer">
+        <!-- Rendered dynamically -->
+      </div>
 
-            <div class="p-4 border-t border-slate-200 dark:border-slate-700 hidden md:block">
-                <button onclick="logoutAdmin()" class="w-full bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100 dark:hover:bg-rose-950/40 text-rose-600 py-2 px-4 rounded-xl font-bold transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-sign-out-alt"></i> লগআউট
-                </button>
-            </div>
-        </aside>
-
-        <!-- Page Content -->
-        <main class="flex-1 p-6 md:p-8 overflow-y-auto max-h-screen custom-scrollbar">
-            
-            <!-- Module: Dashboard -->
-            <section id="dashboard" class="tab-content space-y-6">
-                <div class="flex justify-between items-center">
-                    <div>
-                        <h1 class="text-3xl font-black tracking-tight">ড্যাশবোর্ড</h1>
-                        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">প্লাটফর্মের সার্বিক পরিসংখ্যান একনজরে দেখুন।</p>
-                    </div>
-                </div>
-
-                <!-- Stats Grid -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700 flex items-center gap-4">
-                        <span class="p-3 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-xl"><i class="fa-solid fa-users text-xl"></i></span>
-                        <div>
-                            <span class="block text-2xl font-black" id="statTotalUsers">0</span>
-                            <span class="text-xs text-slate-400 font-medium">মোট ব্যবহারকারী</span>
-                        </div>
-                    </div>
-                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700 flex items-center gap-4">
-                        <span class="p-3 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-xl"><i class="fa-solid fa-signal text-xl"></i></span>
-                        <div>
-                            <span class="block text-2xl font-black text-emerald-500" id="statOnlineUsers">0</span>
-                            <span class="text-xs text-slate-400 font-medium">অনলাইন ব্যবহারকারী</span>
-                        </div>
-                    </div>
-                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700 flex items-center gap-4">
-                        <span class="p-3 bg-amber-100 dark:bg-amber-900/30 text-amber-600 rounded-xl"><i class="fa-solid fa-file-pen text-xl"></i></span>
-                        <div>
-                            <span class="block text-2xl font-black" id="statTotalPosts">0</span>
-                            <span class="text-xs text-slate-400 font-medium">মোট পোস্ট</span>
-                        </div>
-                    </div>
-                    <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700 flex items-center gap-4">
-                        <span class="p-3 bg-rose-100 dark:bg-rose-900/30 text-rose-600 rounded-xl"><i class="fa-solid fa-triangle-exclamation text-xl"></i></span>
-                        <div>
-                            <span class="block text-2xl font-black text-rose-500" id="statPendingReports">0</span>
-                            <span class="text-xs text-slate-400 font-medium">পেন্ডিং রিপোর্ট</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Recent Activity / Info Logs -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/60 dark:border-slate-700">
-                        <h3 class="font-bold text-lg mb-4">মডারেটর প্যানেল তথ্য</h3>
-                        <div class="space-y-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-                            <p><strong class="text-slate-700 dark:text-slate-200">১. মডারেটর ক্ষমতা:</strong> মডারেটর হিসেবে নিযুক্ত যেকোনো ব্যবহারকারী সাধারণ রিপোর্ট রিভিউ করতে পারবেন এবং পোস্ট ডিলিট করতে পারবেন। তবে তারা এডমিন প্যানেলে এক্সেস পাবেন না।</p>
-                            <p><strong class="text-slate-700 dark:text-slate-200">২. ব্লক/ব্যান নীতি:</strong> কোনো ব্যবহারকারীকে ব্যান করা হলে তিনি অ্যাপে কোনো পোস্ট করতে পারবেন না এবং চ্যাট সেশন ব্লক হয়ে যাবে।</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Module: Users -->
-            <section id="users" class="tab-content hidden space-y-6">
-                <div>
-                    <h1 class="text-3xl font-black tracking-tight">ব্যবহারকারী ম্যানেজমেন্ট</h1>
-                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">ভেরিফিকেশন, ব্যান এবং রোল পরিবর্তন নিয়ন্ত্রণ করুন।</p>
-                </div>
-
-                <!-- Search and Filter -->
-                <div class="flex gap-4">
-                    <input type="text" id="userSearchInput" oninput="searchUsers(this.value)" placeholder="নাম বা ইমেইল দিয়ে খুঁজুন..." class="flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none text-sm focus:border-blue-500 transition shadow-sm">
-                </div>
-
-                <!-- Users List Table / Flex Grid -->
-                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/60 dark:border-slate-700 overflow-hidden shadow-sm">
-                    <div class="overflow-x-auto custom-scrollbar">
-                        <table class="w-full text-left text-sm">
-                            <thead class="bg-slate-50 dark:bg-slate-700/50 text-slate-500 uppercase text-xs">
-                                <tr>
-                                    <th class="px-6 py-4">ব্যবহারকারী</th>
-                                    <th class="px-6 py-4">রোল (মডারেটর)</th>
-                                    <th class="px-6 py-4">ভেরিফিকেশন</th>
-                                    <th class="px-6 py-4 text-right">অ্যাকশন</th>
-                                </tr>
-                            </thead>
-                            <tbody id="usersTableBody" class="divide-y divide-slate-100 dark:divide-slate-700">
-                                <tr>
-                                    <td colspan="4" class="text-center py-8 text-slate-400">ডাটা লোড হচ্ছে...</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Module: Reports -->
-            <section id="reports" class="tab-content hidden space-y-6">
-                <div>
-                    <h1 class="text-3xl font-black tracking-tight">রিপোর্টসমূহ ও মডারেশন</h1>
-                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">ব্যবহারকারীদের রিপোর্টকৃত পোস্ট এবং আইডিগুলো পর্যালোচনা করুন।</p>
-                </div>
-
-                <div class="space-y-4" id="reportsContainer">
-                    <p class="text-center text-slate-400 py-8">কোনো রিপোর্ট পেন্ডিং নেই</p>
-                </div>
-            </section>
-
-            <!-- Module: App Store -->
-            <section id="app-store" class="tab-content hidden space-y-6">
-                <div>
-                    <h1 class="text-3xl font-black tracking-tight">অ্যাপ স্টোর রিভিউ</h1>
-                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">ইউজারদের সাবমিট করা APK রিভিউ ও অনুমোদন করুন।</p>
-                </div>
-
-                <div class="space-y-4" id="appSubmissionsContainer">
-                    <p class="text-center text-slate-400 py-8">রিভিউয়ের জন্য কোনো অ্যাপ পেন্ডিং নেই</p>
-                </div>
-            </section>
-
-            <!-- Module: Notifications -->
-            <section id="notifications" class="tab-content hidden space-y-6">
-                <div>
-                    <h1 class="text-3xl font-black tracking-tight">পুশ নোটিফিকেশন</h1>
-                    <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">সকল ব্যবহারকারী অথবা নির্দিষ্ট ব্যবহারকারীকে ইমেজসহ নোটিফিকেশন পাঠান।</p>
-                </div>
-
-                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200/60 dark:border-slate-700 max-w-2xl">
-                    <div class="space-y-4">
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-slate-400 mb-2">টার্গেট ব্যবহারকারী</label>
-                            <select id="notifTarget" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none text-sm focus:border-blue-500 transition">
-                                <option value="all">সকল ব্যবহারকারী (গ্লোবাল)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-slate-400 mb-2">নোটিফিকেশনের শিরোনাম</label>
-                            <input type="text" id="notifTitle" placeholder="যেমন: নতুন আপডেট এসেছে!" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none text-sm focus:border-blue-500 transition">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-slate-400 mb-2">বার্তা/মেসেজ</label>
-                            <textarea id="notifMessage" rows="3" placeholder="মেসেজ বিস্তারিত লিখুন..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none text-sm focus:border-blue-500 transition"></textarea>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-slate-400 mb-2">ইমেজ URL (ঐচ্ছিক)</label>
-                            <input type="text" id="notifImage" placeholder="https://example.com/banner.jpg" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 outline-none text-sm focus:border-blue-500 transition">
-                        </div>
-                        <button onclick="sendPushNotification()" id="notifSendBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition duration-150 flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-paper-plane"></i> নোটিফিকেশন পাঠান
-                        </button>
-                    </div>
-                </div>
-            </section>
-        </main>
+      <select id="sortSelect" class="sort-select" onchange="app.handleSortChange(this.value)">
+        <option value="trending">🔥 Trending</option>
+        <option value="newest">✨ Newest First</option>
+        <option value="most_voted">📊 Most Voted</option>
+        <option value="ending_soon">⏰ Ending Soon</option>
+      </select>
     </div>
+  </div>
 
-    <!-- Firebase Configuration & Logical Modules -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, get, update, remove, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+  <!-- ==========================================================================
+       MAIN APP CONTAINER
+       ========================================================================== -->
+  <main class="container main-grid">
+    
+    <!-- Feed Column -->
+    <section>
+      <!-- Featured Banner -->
+      <div class="featured-card" id="featuredSection">
+        <span class="featured-badge">⭐ Poll of the Day</span>
+        <h2 class="featured-title" id="featuredTitle">সোশ্যাল মিডিয়া অ্যাপটি তৈরি করার জন্য আপনাদের কাছ থেকে কিছু পরামর্শ চাই🙂</h2>
+        <p class="featured-desc" id="featuredDesc">দয়া করে আপনার পছন্দ অনুযায়ী অপশনটি বেছে নিয়ে সাহায্য করবেন।মূল্যবান সময় দেওয়ার জন্য ধন্যবাদ 😊.</p>
+        <button class="chip" style="background: rgba(255,255,255,0.25); color: #fff; border: none;" onclick="app.scrollToFeatured()">Participate Now →</button>
+      </div>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBZtycgadrngON2WEwvIE7ERPYxdkDVfFM",
-            authDomain: "muktolipidiary.firebaseapp.com",
-            databaseURL: "https://muktolipidiary-default-rtdb.firebaseio.com",
-            projectId: "muktolipidiary",
-            storageBucket: "muktolipidiary.firebasestorage.app"
-        };
+      <!-- Infinite Feed Container -->
+      <div id="pollFeed">
+        <!-- Skeleton Loaders initial placeholder -->
+        <div class="poll-card skeleton" style="height: 280px; margin-bottom: 20px;"></div>
+        <div class="poll-card skeleton" style="height: 280px; margin-bottom: 20px;"></div>
+      </div>
 
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        const auth = getAuth(app);
-        const provider = new GoogleAuthProvider();
+      <!-- Infinite Scroll Sentinel -->
+      <div id="scrollSentinel" style="height: 40px; text-align: center; color: var(--text-subtle); padding: 10px;">
+        Loading more polls...
+      </div>
+    </section>
 
-        const ADMIN_UID = "Pg5ko76Pu8Zf4ja9MMzEJRLDMYs1"; 
-        let usersData = {};
+    <!-- Sidebar Column -->
+    <aside class="sidebar">
+      
+      <!-- Trending Polls Leaderboard -->
+      <div class="sidebar-widget">
+        <div class="widget-title">
+          <span>🔥 Trending Polls</span>
+        </div>
+        <div class="trending-list" id="trendingSidebarList">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
 
-        // --- AUTH SECTION ---
-        onAuthStateChanged(auth, (user) => {
-            if (user && user.uid === ADMIN_UID) {
-                document.getElementById('authOverlay').classList.add('hidden');
-                document.getElementById('appContainer').classList.remove('hidden');
-                loadDashboardStats();
-                loadUsersList();
-                loadReportsList();
-                loadAppSubmissions();
-            } else {
-                document.getElementById('authOverlay').classList.remove('hidden');
-                document.getElementById('appContainer').classList.add('hidden');
-                if (user) {
-                    signOut(auth);
-                    Swal.fire('অনুমতি নেই', 'আপনি এই প্যানেলের এডমিন নন!', 'error');
-                }
-            }
+      <!-- Admin Panel Callout Widget -->
+      <div class="sidebar-widget">
+        <div class="widget-title">
+          <span>⚡ Admin & Dashboard</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+          Manage all live polls, view real-time voter statistics, and edit configuration.
+        </p>
+        <button class="chip" style="width: 100%; justify-content: center; background: var(--bg-subtle);" onclick="app.openAdminModal('analytics')">
+          Open Analytics Center
+        </button>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- ==========================================================================
+       MOBILE BOTTOM NAVIGATION
+       ========================================================================== -->
+  <nav class="mobile-bottom-nav">
+    <div class="mobile-nav-item active" onclick="app.resetFeed()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Home
+    </div>
+    <div class="mobile-nav-item" onclick="document.getElementById('searchInput').focus()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Search
+    </div>
+    <div class="mobile-nav-item" onclick="app.openAdminModal('create')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+      Create
+    </div>
+    <div class="mobile-nav-item" onclick="app.openAdminModal('analytics')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      Stats
+    </div>
+  </nav>
+
+  <!-- ==========================================================================
+       ADMIN / CREATE / ANALYTICS MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">MixVote Control Center</h3>
+        <button class="icon-btn" onclick="app.closeModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="admin-tabs">
+          <div class="admin-tab active" id="tab-create" onclick="app.switchAdminTab('create')">Create / Edit</div>
+          <div class="admin-tab" id="tab-manage" onclick="app.switchAdminTab('manage')">Manage Polls</div>
+          <div class="admin-tab" id="tab-analytics" onclick="app.switchAdminTab('analytics')">Analytics</div>
+        </div>
+
+        <!-- TAB 1: CREATE / EDIT POLL -->
+        <div id="pane-create">
+          <form id="pollForm" onsubmit="app.handleSavePoll(event)">
+            <input type="hidden" id="editPollId" value="">
+            
+            <div class="form-group">
+              <label class="form-label">Poll Title</label>
+              <input type="text" id="formTitle" class="form-control" placeholder="e.g. Next Big Tech Trend 2026" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Question</label>
+              <input type="text" id="formQuestion" class="form-control" placeholder="What topic do you want people to vote on?" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select id="formCategory" class="form-control">
+                <option value="Tech">Tech</option>
+                <option value="Gaming">Gaming</option>
+                <option value="Pop Culture">Pop Culture</option>
+                <option value="Science">Science</option>
+                <option value="Lifestyle">Lifestyle</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Poll Cover Image (Upload File)</label>
+              <input type="file" id="formImageFile" accept="image/*" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Poll Options</label>
+              <div id="optionsBuilder" class="flex flex-col gap-2">
+                <!-- Dynamically built options input -->
+              </div>
+              <button type="button" class="chip" style="margin-top: 10px;" onclick="app.addOptionField()">+ Add Option</button>
+            </div>
+
+            <div class="form-switch">
+              <div>
+                <strong>Allow Comments</strong>
+                <p style="font-size: 0.78rem; color: var(--text-muted);">Users can leave comments on this poll</p>
+              </div>
+              <input type="checkbox" id="formAllowComments" checked>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 20px;">
+              Publish Poll
+            </button>
+          </form>
+        </div>
+
+        <!-- TAB 2: MANAGE POLLS -->
+        <div id="pane-manage" style="display: none;">
+          <div id="adminPollsList" class="flex flex-col gap-3">
+            <!-- Dynamic Manage Items -->
+          </div>
+        </div>
+
+        <!-- TAB 3: ANALYTICS -->
+        <div id="pane-analytics" style="display: none;">
+          <div class="main-grid" style="grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+            <div class="sidebar-widget" style="margin:0;">
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Total Votes</span>
+              <h2 id="statTotalVotes" style="font-size: 1.8rem; font-weight: 800; color: var(--primary);">0</h2>
+            </div>
+            <div class="sidebar-widget" style="margin:0;">
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Active Polls</span>
+              <h2 id="statActivePolls" style="font-size: 1.8rem; font-weight: 800; color: var(--status-active);">0</h2>
+            </div>
+          </div>
+
+          <div class="sidebar-widget">
+            <span class="form-label">Voting Activity (Last 7 Days)</span>
+            <div class="chart-box">
+              <canvas id="analyticsChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT LOGIC & STATE STORE
+       ========================================================================== -->
+  <script>
+    /* ==========================================================================
+       FIREBASE INTEGRATION READY ARCHITECTURE
+       ==========================================================================
+       To connect live Firebase Firestore:
+       1. Set USE_FIREBASE = true;
+       2. Populate firebaseConfig object.
+       ========================================================================== */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDwOzjFqA1rlczCeS6MrQeEQsTbmT2Gkdk",
+  authDomain: "nstore-5a995.firebaseapp.com",
+  databaseURL: "https://nstore-5a995-default-rtdb.firebaseio.com",
+  projectId: "nstore-5a995",
+  storageBucket: "nstore-5a995.firebasestorage.app",
+  messagingSenderId: "1061511000081",
+  appId: "1:1061511000081:web:62f9a776b0f6e4ddfa41b0"
+};
+    const USE_FIREBASE = false; // Mock local store active by default
+// ☁️ Cloudinary Configuration
+    const CLOUDINARY_CLOUD_NAME = "dvvx2frpu"; // 👈 আপনার Cloudinary Cloud Name দিন
+    const CLOUDINARY_UPLOAD_PRESET = "pull_creat"; // 👈 আপনার Unsigned Upload Preset দিন
+
+    async function uploadToCloudinary(file) {
+      if (!file) return "";
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      try {
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        return data.secure_url || "";
+      } catch (err) {
+        console.error("Cloudinary Upload Error:", err);
+        return "";
+      }
+    }
+    /* ==========================================================================
+       APP STATE & INITIAL SEED DATA
+       ========================================================================== */
+    const INITIAL_POLLS = [
+      {
+        id: "poll_1",
+        title: "Future of AI Development",
+        question: "Will Artificial General Intelligence (AGI) be achieved before 2030?",
+        category: "Tech",
+        coverImage: "https://unsplash.com/photos/blue-red-and-green-letters-illustration-mr4JG4SYOF8",
+        author: "TechObserver",
+        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80",
+        createdAt: Date.now() - 3600000 * 4,
+        status: "active",
+        featured: true,
+        options: [
+          { id: "opt_1", text: "Yes, definitely before 2030", votes: 1420 },
+          { id: "opt_2", text: "No, likely between 2030 - 2040", votes: 890 },
+          { id: "opt_3", text: "Unlikely in our lifetime", votes: 210 }
+        ],
+        comments: [
+          { id: "c1", user: "Elena Rostova", text: "Compute scaling laws suggest 2028 is plausible!", time: "2h ago", likes: 14 }
+        ]
+      },
+      {
+        id: "poll_2",
+        title: "Gaming Industry Showcase",
+        question: "Which game release are you anticipating most for 2026?",
+        category: "Gaming",
+        coverImage: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80",
+        author: "PixelMaster",
+        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80",
+        createdAt: Date.now() - 3600000 * 12,
+        status: "active",
+        featured: false,
+        options: [
+          { id: "opt_1", text: "Grand Theft Auto VI", votes: 3410 },
+          { id: "opt_2", text: "Elder Scrolls VI", votes: 1120 },
+          { id: "opt_3", text: "New Witcher Saga", votes: 980 }
+        ],
+        comments: []
+      },
+      {
+        id: "poll_3",
+        title: "Work Culture Evolution",
+        question: "What is your ideal work model long-term?",
+        category: "Lifestyle",
+        coverImage: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=80",
+        author: "WorkplaceInsights",
+        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80",
+        createdAt: Date.now() - 3600000 * 28,
+        status: "active",
+        featured: false,
+        options: [
+          { id: "opt_1", text: "100% Fully Remote", votes: 2150 },
+          { id: "opt_2", text: "Hybrid (2-3 days in office)", votes: 1840 },
+          { id: "opt_3", text: "Full On-site", votes: 190 }
+        ],
+        comments: []
+      }
+    ];
+
+    const CATEGORIES = ["All", "Tech", "Gaming", "Pop Culture", "Science", "Lifestyle"];
+
+    /* ==========================================================================
+       CORE APPLICATION CLASS
+       ========================================================================== */
+    class MixVoteApp {
+      constructor() {
+        this.polls = this.loadStoredPolls();
+        this.userVotes = this.loadUserVotes();
+        this.activeCategory = "All";
+        this.activeSort = "trending";
+        this.searchQuery = "";
+        this.notifications = [
+          { id: "n1", text: "Welcome to MixVote! Cast your first vote.", time: "Just now" }
+        ];
+
+        this.initTheme();
+        this.initUI();
+        this.initEventListeners();
+        this.renderFeed();
+        this.renderSidebar();
+      }
+
+      /* State Persistence */
+      loadStoredPolls() {
+        const local = localStorage.getItem("mixvote_polls");
+        return local ? JSON.parse(local) : INITIAL_POLLS;
+      }
+
+      savePolls() {
+        localStorage.setItem("mixvote_polls", JSON.stringify(this.polls));
+      }
+
+      loadUserVotes() {
+        const local = localStorage.getItem("mixvote_user_votes");
+        return local ? JSON.parse(local) : {};
+      }
+
+      saveUserVotes() {
+        localStorage.setItem("mixvote_user_votes", JSON.stringify(this.userVotes));
+      }
+
+      /* Theme Switching System */
+      initTheme() {
+        const savedTheme = localStorage.getItem("mixvote_theme") || "light";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        this.updateThemeIcon(savedTheme);
+      }
+
+      toggleTheme() {
+        const current = document.documentElement.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("mixvote_theme", next);
+        this.updateThemeIcon(next);
+        this.showToast(`Switched to ${next} mode`);
+      }
+
+      updateThemeIcon(theme) {
+        const icon = document.getElementById("themeIcon");
+        if (theme === "dark") {
+          icon.innerHTML = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>`;
+        } else {
+          icon.innerHTML = `<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>`;
+        }
+      }
+
+      /* UI Initialization */
+      initUI() {
+        // Render Category Chips
+        const catContainer = document.getElementById("categoryContainer");
+        catContainer.innerHTML = CATEGORIES.map(cat => `
+          <button class="chip ${cat === this.activeCategory ? 'active' : ''}" onclick="app.setCategory('${cat}')">
+            ${cat}
+          </button>
+        `).join("");
+
+        // Populate Notifications List
+        this.renderNotifications();
+      }
+
+      initEventListeners() {
+        // Theme Toggle Button
+        document.getElementById("themeToggleBtn").addEventListener("click", () => this.toggleTheme());
+
+        // Search Input Debouncing
+        let searchTimeout;
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+          clearTimeout(searchTimeout);
+          searchTimeout = setTimeout(() => {
+            this.searchQuery = e.target.value.toLowerCase().trim();
+            this.renderFeed();
+          }, 250);
         });
 
-        window.loginAdmin = () => {
-            signInWithPopup(auth, provider).catch(err => {
-                Swal.fire('ত্রুটি', 'গুগল লগইন ব্যর্থ হয়েছে।', 'error');
-            });
-        };
+        // Notifications Popover Toggle
+        document.getElementById("notifBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          document.getElementById("notifPopover").classList.toggle("active");
+        });
 
-        window.logoutAdmin = () => {
-            signOut(auth).then(() => {
-                window.location.reload();
-            });
-        };
+        document.addEventListener("click", () => {
+          document.getElementById("notifPopover").classList.remove("active");
+        });
+      }
 
-        // --- DASHBOARD DATA MODULE ---
-        function loadDashboardStats() {
-            onValue(ref(db, 'users'), snap => {
-                const count = snap.exists() ? Object.keys(snap.val()).length : 0;
-                document.getElementById('statTotalUsers').innerText = count;
-                populateUserDropdown(snap.val());
-            });
+      /* Filtering and Feed Engine */
+      setCategory(category) {
+        this.activeCategory = category;
+        this.initUI();
+        this.renderFeed();
+      }
 
-            onValue(ref(db, 'status'), snap => {
-                const count = snap.exists() ? Object.keys(snap.val()).length : 0;
-                document.getElementById('statOnlineUsers').innerText = count;
-            });
+      handleSortChange(sort) {
+        this.activeSort = sort;
+        this.renderFeed();
+      }
 
-            onValue(ref(db, 'posts'), snap => {
-                const count = snap.exists() ? Object.keys(snap.val()).length : 0;
-                document.getElementById('statTotalPosts').innerText = count;
-            });
+      getFilteredPolls() {
+        return this.polls.filter(poll => {
+          const matchesCategory = this.activeCategory === "All" || poll.category === this.activeCategory;
+          const matchesSearch = !this.searchQuery || 
+            poll.title.toLowerCase().includes(this.searchQuery) || 
+            poll.question.toLowerCase().includes(this.searchQuery);
+          return matchesCategory && matchesSearch;
+        }).sort((a, b) => {
+          if (this.activeSort === "newest") return b.createdAt - a.createdAt;
+          if (this.activeSort === "most_voted") return this.getTotalVotes(b) - this.getTotalVotes(a);
+          // Trending sort default calculation
+          return (this.getTotalVotes(b) + b.comments.length * 2) - (this.getTotalVotes(a) + a.comments.length * 2);
+        });
+      }
 
-            onValue(ref(db, 'reports'), snap => {
-                const count = snap.exists() ? Object.keys(snap.val()).length : 0;
-                document.getElementById('statPendingReports').innerText = count;
-            });
+      getTotalVotes(poll) {
+        return poll.options.reduce((sum, opt) => sum + opt.votes, 0);
+      }
+
+      /* Feed Renderer */
+      renderFeed() {
+        const feedContainer = document.getElementById("pollFeed");
+        const filtered = this.getFilteredPolls();
+
+        if (filtered.length === 0) {
+          feedContainer.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+              <h3>No polls found</h3>
+              <p>Try searching for another topic or create a new poll!</p>
+            </div>
+          `;
+          return;
         }
 
-        // --- USER MODULE ---
-        function loadUsersList() {
-            onValue(ref(db, 'users'), snap => {
-                usersData = snap.val() || {};
-                renderUsersTable(usersData);
-            });
-        }
+        feedContainer.innerHTML = filtered.map(poll => this.createPollCardHTML(poll)).join("");
+      }
 
-        function renderUsersTable(users) {
-            const container = document.getElementById('usersTableBody');
-            container.innerHTML = '';
-            
-            Object.entries(users).forEach(([uid, u]) => {
-                const isVerified = u.isVerified === true;
-                const isModerator = u.role === 'moderator';
-                const isBanned = u.banned === true;
-                
-                container.innerHTML += `
-                    <tr class="${isBanned ? 'bg-rose-50/40 dark:bg-rose-950/10' : ''}">
-                        <td class="px-6 py-4 flex items-center gap-3">
-                            <img src="${u.photoURL || 'https://cdn-icons-png.flaticon.com/512/149/149071.png'}" class="w-10 h-10 rounded-full object-cover">
-                            <div>
-                                <span class="font-bold text-slate-800 dark:text-slate-100 block flex items-center gap-1">
-                                    ${u.displayName} 
-                                    ${isVerified ? '<i class="fa-solid fa-circle-check text-blue-500 text-xs"></i>' : ''}
-                                </span>
-                                <span class="text-xs text-slate-400 font-medium">${u.email || 'বেনামী'}</span>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4">
-                            <button onclick="toggleUserRole('${uid}', '${u.role}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isModerator ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}">
-                                ${isModerator ? 'মডারেটর' : 'সাধারণ ইউজার'}
-                            </button>
-                        </td>
-                        <td class="px-6 py-4">
-                            <button onclick="toggleUserVerification('${uid}', ${isVerified})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isVerified ? 'bg-blue-100 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}">
-                                ${isVerified ? 'ভেরিফাইড' : 'আনভেরিফাইড'}
-                            </button>
-                        </td>
-                        <td class="px-6 py-4 text-right">
-                            <button onclick="toggleUserBan('${uid}', ${isBanned})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isBanned ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400'}">
-                                <i class="fa-solid ${isBanned ? 'fa-user-check' : 'fa-user-slash'} mr-1"></i> ${isBanned ? 'আনব্যান' : 'ব্যান'}
-                            </button>
-                        </td>
-                    </tr>
+      createPollCardHTML(poll) {
+        const totalVotes = this.getTotalVotes(poll);
+        const userVotedOptId = this.userVotes[poll.id];
+        const hasVoted = Boolean(userVotedOptId);
+
+        // Calculate max votes for winning option highlighting
+        const maxVotes = Math.max(...poll.options.map(o => o.votes));
+
+        return `
+          <article class="poll-card" id="poll-${poll.id}">
+            <div class="poll-header">
+              <div class="author-info">
+                <img class="avatar" src="${poll.avatar}" alt="${poll.author}">
+                <div>
+                  <div class="author-name">${poll.author}</div>
+                  <div class="poll-time">${this.formatTimeAgo(poll.createdAt)} • ${poll.category}</div>
+                </div>
+              </div>
+              <span class="status-badge status-${poll.status}">${poll.status}</span>
+            </div>
+
+            ${poll.coverImage ? `
+              <div class="poll-cover-wrap">
+                <img class="poll-cover-img" src="${poll.coverImage}" alt="${poll.title}">
+              </div>
+            ` : ''}
+
+            <h3 class="poll-title">${poll.title}</h3>
+            <p class="poll-question">${poll.question}</p>
+
+            <div class="poll-options">
+              ${poll.options.map(opt => {
+                const pct = totalVotes > 0 ? Math.round((opt.votes / totalVotes) * 100) : 0;
+                const isSelected = userVotedOptId === opt.id;
+                const isWinning = hasVoted && opt.votes === maxVotes && maxVotes > 0;
+
+                return `
+                  <button class="option-btn ${isSelected ? 'selected' : ''} ${isWinning ? 'winning' : ''}" 
+                          onclick="app.handleVote('${poll.id}', '${opt.id}')">
+                    <div class="option-progress-bg" style="width: ${hasVoted ? pct : 0}%"></div>
+                    <div class="option-text-wrap">
+                      ${opt.image ? `<img src="${opt.image}" alt="${opt.text}" style="width: 36px; height: 36px; border-radius: 8px; object-fit: cover; flex-shrink: 0; margin-right: 6px;">` : ''}
+                      ${isSelected ? `<span class="check-icon">✓</span>` : ''}
+                      <span>${opt.text}</span>
+                    </div>
+                    ${hasVoted ? `
+                      <div class="option-pct-wrap">
+                        <span>${pct}%</span>
+                      </div>
+                    ` : ''}
+                  </button>
                 `;
-            });
+              }).join("")}
+            </div>
+
+            <div class="poll-footer">
+              <div class="meta-group">
+                <span>📊 ${totalVotes.toLocaleString()} votes</span>
+                <span class="action-link" onclick="app.toggleComments('${poll.id}')">
+                  💬 ${poll.comments.length} comments
+                </span>
+              </div>
+              <div class="meta-group">
+                <span class="action-link" onclick="app.sharePoll('${poll.id}')">
+                  ↗ Share
+                </span>
+              </div>
+            </div>
+
+            <!-- Comment Drawer -->
+            <div class="comments-drawer" id="comments-${poll.id}">
+              <div class="comment-input-row">
+                <input type="text" class="comment-input" id="input-${poll.id}" placeholder="Write a public comment...">
+                <button class="chip" style="background: var(--primary); color:#fff; border:none;" onclick="app.addComment('${poll.id}')">Post</button>
+              </div>
+              <div id="commentList-${poll.id}">
+                ${poll.comments.map(c => `
+                  <div class="comment-item">
+                    <div class="comment-bubble">
+                      <div class="comment-user">${c.user}</div>
+                      <div class="comment-text">${c.text}</div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      /* Interactive Voting Handler */
+      handleVote(pollId, optionId) {
+        const poll = this.polls.find(p => p.id === pollId);
+        if (!poll) return;
+
+        // Prevent duplicate vote on same option
+        if (this.userVotes[pollId] === optionId) return;
+
+        // If previously voted, adjust vote totals
+        const prevOptId = this.userVotes[pollId];
+        if (prevOptId) {
+          const prevOpt = poll.options.find(o => o.id === prevOptId);
+          if (prevOpt) prevOpt.votes = Math.max(0, prevOpt.votes - 1);
         }
 
-        window.toggleUserRole = (uid, currentRole) => {
-            const newRole = currentRole === 'moderator' ? 'user' : 'moderator';
-            update(ref(db, `users/${uid}`), { role: newRole }).then(() => {
-                Swal.fire('সফল!', `রোল পরিবর্তন করে ${newRole === 'moderator' ? 'মডারেটর' : 'ইউজার'} করা হয়েছে।`, 'success');
-            });
-        };
+        const newOpt = poll.options.find(o => o.id === optionId);
+        if (newOpt) newOpt.votes++;
 
-        window.toggleUserVerification = (uid, currentStatus) => {
-            update(ref(db, `users/${uid}`), { isVerified: !currentStatus }).then(() => {
-                Swal.fire('সফল!', 'ভেরিফিকেশন স্ট্যাটাস পরিবর্তন করা হয়েছে।', 'success');
-            });
-        };
+        this.userVotes[pollId] = optionId;
+        this.savePolls();
+        this.saveUserVotes();
+        
+        this.showToast("Your vote was recorded!");
+        this.renderFeed();
+        this.renderSidebar();
+      }
 
-        window.toggleUserBan = (uid, currentBanStatus) => {
-            update(ref(db, `users/${uid}`), { banned: !currentBanStatus }).then(() => {
-                Swal.fire('সফল!', `ইউজার সফলভাবে ${!currentBanStatus ? 'ব্যান' : 'আনব্যান'} করা হয়েছে।`, 'success');
-            });
-        };
+      /* Commenting System */
+      toggleComments(pollId) {
+        const drawer = document.getElementById(`comments-${pollId}`);
+        if (drawer) drawer.classList.toggle("open");
+      }
 
-        window.searchUsers = (query) => {
-            const filtered = Object.fromEntries(
-                Object.entries(usersData).filter(([_, u]) => 
-                    u.displayName.toLowerCase().includes(query.toLowerCase()) || 
-                    (u.email && u.email.toLowerCase().includes(query.toLowerCase()))
-                )
-            );
-            renderUsersTable(filtered);
-        };
+      addComment(pollId) {
+        const input = document.getElementById(`input-${pollId}`);
+        const text = input.value.trim();
+        if (!text) return;
 
-        // --- REPORT & MODERATION MODULE ---
-        function loadReportsList() {
-            onValue(ref(db, 'reports'), snap => {
-                const container = document.getElementById('reportsContainer');
-                container.innerHTML = '';
-                
-                if (!snap.exists()) {
-                    container.innerHTML = '<p class="text-center text-slate-400 py-8">কোনো রিপোর্ট পেন্ডিং নেই।</p>';
-                    return;
-                }
+        const poll = this.polls.find(p => p.id === pollId);
+        if (poll) {
+          poll.comments.push({
+            id: 'c_' + Date.now(),
+            user: "You",
+            text: text,
+            time: "Just now",
+            likes: 0
+          });
+          this.savePolls();
+          input.value = "";
+          this.renderFeed();
+          this.toggleComments(pollId);
+        }
+      }
 
-                Object.entries(snap.val()).forEach(([key, val]) => {
-                    container.innerHTML += `
-                        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
-                            <div class="space-y-1 flex-1">
-                                <div class="flex items-center gap-2">
-                                    <span class="bg-rose-100 dark:bg-rose-950/40 text-rose-600 px-2 py-0.5 rounded text-xs font-black uppercase">${val.reason}</span>
-                                    <span class="text-xs text-slate-400 font-medium">${new Date(val.timestamp).toLocaleString()}</span>
-                                </div>
-                                <p class="text-sm">রিপোর্ট করেছেন: <strong class="text-slate-700 dark:text-slate-300">${val.reportedByName || 'অজ্ঞাতনামা'}</strong></p>
-                            </div>
-                            <div class="flex gap-2">
-                                <button onclick="viewReportedPost('${val.postId}')" class="bg-blue-50 hover:bg-blue-100 text-blue-600 dark:bg-blue-950/20 dark:text-blue-400 py-2 px-4 rounded-xl text-xs font-bold transition">পোস্ট দেখুন</button>
-                                <button onclick="deleteReportedPost('${key}', '${val.postId}')" class="bg-rose-600 hover:bg-rose-700 text-white py-2 px-4 rounded-xl text-xs font-bold transition">পোস্ট মুছুন</button>
-                                <button onclick="dismissReport('${key}')" class="bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300 py-2 px-4 rounded-xl text-xs font-bold transition">বাতিল করুন</button>
-                            </div>
-                        </div>
-                    `;
-                });
-            });
+      /* Sharing System */
+      sharePoll(pollId) {
+        const poll = this.polls.find(p => p.id === pollId);
+        if (navigator.share) {
+          navigator.share({
+            title: poll.title,
+            text: poll.question,
+            url: window.location.href
+          }).catch(() => {});
+        } else {
+          navigator.clipboard.writeText(window.location.href);
+          this.showToast("Poll link copied to clipboard!");
+        }
+      }
+
+      /* Sidebar & Stats Rendering */
+      renderSidebar() {
+        const list = document.getElementById("trendingSidebarList");
+        const sorted = [...this.polls].sort((a,b) => this.getTotalVotes(b) - this.getTotalVotes(a)).slice(0, 3);
+
+        list.innerHTML = sorted.map((p, index) => `
+          <div class="trending-item" onclick="app.scrollToPoll('${p.id}')">
+            <span class="trending-rank">#${index + 1}</span>
+            <div class="trending-info">
+              <div class="trending-title">${p.title}</div>
+              <div class="trending-votes">${this.getTotalVotes(p).toLocaleString()} votes</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      scrollToPoll(pollId) {
+        const el = document.getElementById(`poll-${pollId}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      scrollToFeatured() {
+        document.getElementById("featuredSection").scrollIntoView({ behavior: 'smooth' });
+      }
+
+      /* Admin Panel Navigation & Forms with Password Protection */
+      openAdminModal(tab = 'create') {
+        const ADMIN_PASSWORD = "1234"; // 🔑 এখানে আপনার পছন্দমতো পাসওয়ার্ড সেট করুন
+        
+        const userPass = prompt("পোল তৈরি বা এডমিন প্যানেলে ঢুকতে পাসওয়ার্ড দিন:");
+        
+        if (userPass === null) {
+          // ইউজার Cancel বাটন প্রেস করলে কিছু করবে না
+          return;
         }
 
-        window.viewReportedPost = (postId) => {
-            get(ref(db, `posts/${postId}`)).then(snap => {
-                if(snap.exists()) {
-                    const post = snap.val();
-                    Swal.fire({
-                        title: post.title,
-                        html: `<div class="text-left py-2">${post.content}</div>`,
-                        confirmButtonText: 'বন্ধ করুন'
-                    });
-                } else {
-                    Swal.fire('ত্রুটি', 'পোস্টটি ইতিমধ্যে ডিলিট হয়ে গেছে।', 'error');
-                }
-            });
-        };
-
-        window.deleteReportedPost = (reportKey, postId) => {
-            Swal.fire({
-                title: 'পোস্টটি মুছবেন?',
-                text: 'এটি স্থায়ীভাবে ফায়ারবেস থেকে ডিলিট হয়ে যাবে।',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#ef4444',
-                confirmButtonText: 'হ্যাঁ, মুছুন'
-            }).then(r => {
-                if(r.isConfirmed) {
-                    remove(ref(db, `posts/${postId}`));
-                    remove(ref(db, `reports/${reportKey}`));
-                    Swal.fire('ডিলিট করা হয়েছে', 'পোস্টটি সফলভাবে মুছে দেওয়া হয়েছে।', 'success');
-                }
-            });
-        };
-
-        window.dismissReport = (reportKey) => {
-            remove(ref(db, `reports/${reportKey}`)).then(() => {
-                Swal.fire('বাতিল হয়েছে', 'রিপোর্টটি তালিকা থেকে বাদ দেওয়া হয়েছে।', 'success');
-            });
-        };
-
-        // --- APP STORE REVIEW MODULE ---
-        function loadAppSubmissions() {
-            onValue(ref(db, 'pending_apps'), snap => {
-                const container = document.getElementById('appSubmissionsContainer');
-                container.innerHTML = '';
-
-                if(!snap.exists()) {
-                    container.innerHTML = '<p class="text-center text-slate-400 py-8">কোনো অ্যাপ রিভিউয়ের অপেক্ষায় নেই।</p>';
-                    return;
-                }
-
-                Object.entries(snap.val()).forEach(([key, val]) => {
-                    container.innerHTML += `
-                        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200/60 dark:border-slate-700 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between shadow-sm">
-                            <div class="flex gap-4 items-center flex-1">
-                                <img src="${val.icon}" class="w-12 h-12 rounded-xl object-cover">
-                                <div>
-                                    <h4 class="font-bold text-base leading-none">${val.name}</h4>
-                                    <p class="text-xs text-slate-400 font-medium mt-1">ডেভেলপার: ${val.developer} | সাইজ: ${val.size}</p>
-                                </div>
-                            </div>
-                            <div class="flex gap-2">
-                                <a href="${val.downloadLink}" target="_blank" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:text-white py-2 px-3 rounded-xl text-xs font-bold transition flex items-center gap-1"><i class="fa-solid fa-link"></i> ডাউনলোড লিংক</a>
-                                <button onclick="approveApp('${key}')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-4 rounded-xl text-xs font-bold transition">অনুমোদন</button>
-                                <button onclick="rejectApp('${key}')" class="bg-rose-600 hover:bg-rose-700 text-white py-2 px-4 rounded-xl text-xs font-bold transition">প্রত্যাখ্যান</button>
-                            </div>
-                        </div>
-                    `;
-                });
-            });
+        if (userPass !== ADMIN_PASSWORD) {
+          this.showToast("❌ ভুল পাসওয়ার্ড! প্রবেশ করার অনুমতি নেই।");
+          return;
         }
 
-        window.approveApp = async (key) => {
-            try {
-                const snap = await get(ref(db, `pending_apps/${key}`));
-                const data = snap.val();
-                data.category = 'utility';
-                
-                await push(ref(db, 'store_apps'), data);
-                await remove(ref(db, `pending_apps/${key}`));
-                
-                Swal.fire('অনুমোদিত!', 'অ্যাপটি সফলভাবে স্টোরে পাবলিশ করা হয়েছে।', 'success');
-            } catch(e) {
-                Swal.fire('ত্রুটি', 'অনুমোদন ব্যর্থ হয়েছে।', 'error');
-            }
+        document.getElementById("adminModal").classList.add("active");
+        this.switchAdminTab(tab);
+        this.setupOptionsBuilder();
+      }
+
+      closeModal() {
+        document.getElementById("adminModal").classList.remove("active");
+      }
+
+      switchAdminTab(tabName) {
+        ['create', 'manage', 'analytics'].forEach(t => {
+          document.getElementById(`pane-${t}`).style.display = t === tabName ? 'block' : 'none';
+          document.getElementById(`tab-${t}`).classList.toggle('active', t === tabName);
+        });
+
+        if (tabName === 'manage') this.renderAdminManageList();
+        if (tabName === 'analytics') this.renderAnalytics();
+      }
+
+setupOptionsBuilder() {
+        const container = document.getElementById("optionsBuilder");
+        container.innerHTML = "";
+        this.addOptionField();
+        this.addOptionField();
+      }
+
+      addOptionField() {
+        const container = document.getElementById("optionsBuilder");
+        const count = container.children.length + 1;
+        const optDiv = document.createElement("div");
+        optDiv.className = "option-row-builder";
+        optDiv.style.cssText = "padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-subtle); margin-bottom: 8px;";
+
+        optDiv.innerHTML = `
+          <div class="flex items-center gap-2">
+            <input type="text" class="form-control option-text-input" placeholder="Option ${count} Name" required>
+            ${count > 2 ? `<button type="button" class="chip" style="color:var(--status-closed)" onclick="this.parentElement.parentElement.remove()">✕</button>` : ''}
+          </div>
+          <div style="margin-top: 8px;">
+            <label style="font-size: 0.75rem; color: var(--text-muted); display: block;">Option Image (Optional):</label>
+            <input type="file" accept="image/*" class="option-img-file" style="font-size: 0.8rem;">
+          </div>
+        `;
+        container.appendChild(optDiv);
+      }
+
+      async handleSavePoll(e) {
+        e.preventDefault();
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        submitBtn.innerText = "Uploading Images & Publishing...";
+        submitBtn.disabled = true;
+
+        const title = document.getElementById("formTitle").value;
+        const question = document.getElementById("formQuestion").value;
+        const category = document.getElementById("formCategory").value;
+
+        // Cover Image Upload to Cloudinary
+        const coverFileInput = document.getElementById("formImageFile");
+        let coverImageUrl = "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80";
+        if (coverFileInput && coverFileInput.files[0]) {
+          const uploaded = await uploadToCloudinary(coverFileInput.files[0]);
+          if (uploaded) coverImageUrl = uploaded;
+        }
+
+        // Upload Option Images & Process Options
+        const optionRows = document.querySelectorAll(".option-row-builder");
+        const options = [];
+
+        for (let i = 0; i < optionRows.length; i++) {
+          const row = optionRows[i];
+          const textInput = row.querySelector(".option-text-input");
+          const fileInput = row.querySelector(".option-img-file");
+          
+          let optImgUrl = "";
+          if (fileInput && fileInput.files[0]) {
+            optImgUrl = await uploadToCloudinary(fileInput.files[0]);
+          }
+
+          options.push({
+            id: `opt_${Date.now()}_${i}`,
+            text: textInput.value || `Option ${i + 1}`,
+            image: optImgUrl,
+            votes: 0
+          });
+        }
+
+        const newPoll = {
+          id: `poll_${Date.now()}`,
+          title,
+          question,
+          category,
+          coverImage: coverImageUrl,
+          author: "Admin",
+          avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80",
+          createdAt: Date.now(),
+          status: "active",
+          featured: false,
+          options,
+          comments: []
         };
 
-        window.rejectApp = (key) => {
-            Swal.fire({
-                title: 'অ্যাপটি বাতিল করবেন?',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#ef4444',
-                confirmButtonText: 'হ্যাঁ, বাতিল করুন'
-            }).then(r => {
-                if(r.isConfirmed) {
-                    remove(ref(db, `pending_apps/${key}`));
-                    Swal.fire('বাতিল', 'অ্যাপ সাবমিশন রিজেক্ট করা হয়েছে।', 'success');
-                }
-            });
-        };
+        this.polls.unshift(newPoll);
+        this.savePolls();
+        this.closeModal();
+        this.renderFeed();
+        this.renderSidebar();
 
-        // --- PUSH NOTIFICATION MODULE ---
-        function populateUserDropdown(users) {
-            const select = document.getElementById('notifTarget');
-            // Reset but keep Global option
-            select.innerHTML = '<option value="all">সকল ব্যবহারকারী (গ্লোবাল)</option>';
-            if(!users) return;
-            
-            Object.entries(users).forEach(([uid, u]) => {
-                select.innerHTML += `<option value="${uid}">${u.displayName} (${u.email || 'বেনামী'})</option>`;
-            });
-        }
+        submitBtn.innerText = "Publish Poll";
+        submitBtn.disabled = false;
+        this.showToast("New poll published with Cloudinary images!");
+      }
 
-        window.sendPushNotification = () => {
-            const target = document.getElementById('notifTarget').value;
-            const title = document.getElementById('notifTitle').value.trim();
-            const msg = document.getElementById('notifMessage').value.trim();
-            const img = document.getElementById('notifImage').value.trim();
+      renderAdminManageList() {
+        const container = document.getElementById("adminPollsList");
+        container.innerHTML = this.polls.map(p => `
+          <div class="flex items-center justify-between" style="padding: 12px; background: var(--bg-subtle); border-radius: var(--radius-md);">
+            <div>
+              <strong>${p.title}</strong>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${this.getTotalVotes(p)} votes</div>
+            </div>
+            <button class="chip" style="color: var(--status-closed);" onclick="app.deletePoll('${p.id}')">Delete</button>
+          </div>
+        `).join("");
+      }
 
-            if(!title || !msg) return Swal.fire('সতর্কতা', 'শিরোনাম এবং বার্তা আবশ্যক!', 'warning');
+      deletePoll(pollId) {
+        this.polls = this.polls.filter(p => p.id !== pollId);
+        this.savePolls();
+        this.renderAdminManageList();
+        this.renderFeed();
+        this.showToast("Poll deleted");
+      }
 
-            document.getElementById('notifSendBtn').disabled = true;
+      /* Analytics Canvas Rendering */
+      renderAnalytics() {
+        const totalVotes = this.polls.reduce((sum, p) => sum + this.getTotalVotes(p), 0);
+        document.getElementById("statTotalVotes").innerText = totalVotes.toLocaleString();
+        document.getElementById("statActivePolls").innerText = this.polls.filter(p => p.status === 'active').length;
 
-            const notifPayload = {
-                type: 'admin_broadcast',
-                sender: 'এডমিন নোটিশ',
-                senderImg: 'https://cdn-icons-png.flaticon.com/512/149/149071.png',
-                title: title,
-                text: msg,
-                image: img || null,
-                read: false,
-                timestamp: Date.now()
-            };
+        const canvas = document.getElementById("analyticsChart");
+        const ctx = canvas.getContext("2d");
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = 200;
 
-            if (target === 'all') {
-                // Global Push to notifications Node of all users
-                get(ref(db, 'users')).then(snap => {
-                    if (snap.exists()) {
-                        const updates = {};
-                        Object.keys(snap.val()).forEach(uid => {
-                            const newKey = push(ref(db, `notifications/${uid}`)).key;
-                            updates[`notifications/${uid}/${newKey}`] = notifPayload;
-                        });
-                        update(ref(db), updates).then(() => {
-                            onNotifSuccess();
-                        });
-                    }
-                });
-            } else {
-                // Send to single user
-                const newKey = push(ref(db, `notifications/${target}`)).key;
-                set(ref(db, `notifications/${target}/${newKey}`), notifPayload).then(() => {
-                    onNotifSuccess();
-                });
-            }
-        };
+        // Draw Smooth Sample Trend Line Chart
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+        ctx.strokeStyle = "#6366f1";
+        ctx.lineWidth = 3;
 
-        function onNotifSuccess() {
-            document.getElementById('notifSendBtn').disabled = false;
-            document.getElementById('notifTitle').value = '';
-            document.getElementById('notifMessage').value = '';
-            document.getElementById('notifImage').value = '';
-            Swal.fire('সফল!', 'পুশ নোটিফিকেশন সফলভাবে পাঠানো হয়েছে।', 'success');
-        }
-    </script>
+        const points = [20, 45, 30, 80, 65, 110, 150];
+        const step = canvas.width / (points.length - 1);
 
-    <!-- Navigation & Theme Sync Script -->
-    <script>
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
-            document.querySelectorAll('.tab-btn').forEach(b => {
-                b.classList.remove('text-blue-600', 'bg-blue-50', 'dark:bg-blue-900/30');
-                b.classList.add('text-slate-500');
-            });
+        points.forEach((pt, i) => {
+          const x = i * step;
+          const y = canvas.height - (pt / 160 * canvas.height) - 10;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
 
-            document.getElementById(tabId).classList.remove('hidden');
-            const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
-            activeBtn.classList.remove('text-slate-500');
-            activeBtn.classList.add('text-blue-600', 'bg-blue-50', 'dark:bg-blue-900/30');
-        }
+        ctx.stroke();
+      }
 
-        // Theme Sync
-        if (localStorage.getItem('userTheme') === 'dark') {
-            document.documentElement.classList.add('dark');
-        }
-    </script>
+      /* Helper Utilities */
+      renderNotifications() {
+        const list = document.getElementById("notifList");
+        list.innerHTML = this.notifications.map(n => `
+          <div style="font-size: 0.82rem; padding: 8px; background: var(--bg-subtle); border-radius: var(--radius-sm);">
+            <div>${n.text}</div>
+            <span style="font-size: 0.7rem; color: var(--text-subtle);">${n.time}</span>
+          </div>
+        `).join("");
+      }
+
+      markNotifsRead() {
+        document.querySelector(".badge-dot").style.display = "none";
+        this.showToast("Notifications marked as read");
+      }
+
+      showToast(msg) {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.innerHTML = `<span>✨ ${msg}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+      }
+
+      formatTimeAgo(timestamp) {
+        const diff = Math.floor((Date.now() - timestamp) / 1000);
+        if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+        if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+        return `${Math.floor(diff / 86400)}d ago`;
+      }
+
+      resetFeed() {
+        this.activeCategory = "All";
+        this.searchQuery = "";
+        document.getElementById("searchInput").value = "";
+        this.initUI();
+        this.renderFeed();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    /* Instantiate App on Load */
+    let app;
+    window.addEventListener("DOMContentLoaded", () => {
+      app = new MixVoteApp();
+    });
+  </script>
 </body>
 </html>
